@@ -39,136 +39,171 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 @Singleton
-public final class ChatScrollRetainer {
-    private final Client client;
-    private final ChatDialogBoxes dialogBoxes;
-    private final DragResizeActuator dragResize;
+public final class ChatScrollRetainer
+{
+	private final Client client;
+	private final ChatDialogBoxes dialogBoxes;
+	private final DragResizeActuator dragResize;
 
-    private Integer lastViewport;
-    private int lastWidth;
-    private int lastContentH;
-    private int distFromBottom;
+	private Integer lastViewport;
+	private int lastWidth;
+	private int lastContentH;
+	private int distFromBottom;
 
-    private int anchorId = -1;
-    private int anchorOffset;
-    private int anchorScrollY;
-    private int anchorContentH;
+	private int anchorId = -1;
+	private int anchorOffset;
+	private int anchorScrollY;
+	private int anchorContentH;
 
-    @Inject
-    ChatScrollRetainer(Client client, ChatDialogBoxes dialogBoxes, DragResizeActuator dragResize) {
-        this.client = client;
-        this.dialogBoxes = dialogBoxes;
-        this.dragResize = dragResize;
-    }
+	@Inject
+	ChatScrollRetainer(Client client, ChatDialogBoxes dialogBoxes, DragResizeActuator dragResize)
+	{
+		this.client = client;
+		this.dialogBoxes = dialogBoxes;
+		this.dragResize = dragResize;
+	}
 
-    void reset() {
-        lastViewport = null;
-        lastWidth = 0;
-        lastContentH = 0;
-        distFromBottom = 0;
-        clearAnchor();
-    }
+	void reset()
+	{
+		lastViewport = null;
+		lastWidth = 0;
+		lastContentH = 0;
+		distFromBottom = 0;
+		clearAnchor();
+	}
 
-    void sync() {
+	void sync()
+	{
 
-        if (client.getVarcIntValue(VarClientID.CHAT_VIEW) == RawScripts.COLLAPSED_TAB) {
-            reset();
-            return;
-        }
+		if (client.getVarcIntValue(VarClientID.CHAT_VIEW) == RawScripts.COLLAPSED_TAB)
+		{
+			reset();
+			return;
+		}
 
-        Widget scrollArea = client.getWidget(InterfaceID.Chatbox.SCROLLAREA);
-        if (scrollArea == null || scrollArea.getHeight() <= 0 || scrollArea.getScrollHeight() <= 0) {
-            lastViewport = null;
-            clearAnchor();
-            return;
-        }
+		Widget scrollArea = client.getWidget(InterfaceID.Chatbox.SCROLLAREA);
+		if (scrollArea == null || scrollArea.getHeight() <= 0 || scrollArea.getScrollHeight() <= 0)
+		{
+			lastViewport = null;
+			clearAnchor();
+			return;
+		}
 
-        int viewport = scrollArea.getHeight();
-        int width = scrollArea.getWidth();
-        int contentH = scrollArea.getScrollHeight();
-        int scrollY = scrollArea.getScrollY();
+		int viewport = scrollArea.getHeight();
+		int width = scrollArea.getWidth();
+		int contentH = scrollArea.getScrollHeight();
+		int scrollY = scrollArea.getScrollY();
 
-        boolean reanchored = reanchor(scrollArea, viewport - contentH);
-        if (reanchored) contentH = viewport;
+		boolean reanchored = reanchor(scrollArea, viewport - contentH);
+		if (reanchored)
+			contentH = viewport;
 
-        if (reanchored || (lastViewport != null && (viewport != lastViewport || width != lastWidth))) {
+		if (reanchored || (lastViewport != null && (viewport != lastViewport || width != lastWidth)))
+		{
 
-            Integer anchored = width != lastWidth ? anchorTarget(viewport, contentH) : null;
-            if (anchored == null) anchored = Math.max(0, Math.min(Math.max(1, contentH - viewport), contentH - viewport - distFromBottom));
-            client.runScript(ScriptID.UPDATE_SCROLLBAR, InterfaceID.Chatbox.CHATSCROLLBAR, InterfaceID.Chatbox.SCROLLAREA, anchored);
-            client.setVarcIntValue(VarClientID.CHAT_LASTSCROLLPOS, anchored);
-            client.setVarcIntValue(VarClientID.CHAT_LASTSCROLLSIZE, contentH);
-        } else if (!dialogBoxes.isDialogOpen() && !dragResize.isDragging()) {
+			Integer anchored = width != lastWidth ? anchorTarget(viewport, contentH) : null;
+			if (anchored == null)
+				anchored = Math.max(0,
+						Math.min(Math.max(1, contentH - viewport), contentH - viewport - distFromBottom));
+			client.runScript(ScriptID.UPDATE_SCROLLBAR, InterfaceID.Chatbox.CHATSCROLLBAR,
+					InterfaceID.Chatbox.SCROLLAREA, anchored);
+			client.setVarcIntValue(VarClientID.CHAT_LASTSCROLLPOS, anchored);
+			client.setVarcIntValue(VarClientID.CHAT_LASTSCROLLSIZE, contentH);
+		}
+		else if (!dialogBoxes.isDialogOpen() && !dragResize.isDragging())
+		{
 
-            distFromBottom = contentH - scrollY - viewport;
+			distFromBottom = contentH - scrollY - viewport;
 
-            if (distFromBottom > 0) {
-                if (scrollY != anchorScrollY || contentH != anchorContentH) captureAnchor(scrollArea, scrollY, contentH);
-            } else {
-                clearAnchor();
-            }
-        }
+			if (distFromBottom > 0)
+			{
+				if (scrollY != anchorScrollY || contentH != anchorContentH)
+					captureAnchor(scrollArea, scrollY, contentH);
+			}
+			else
+			{
+				clearAnchor();
+			}
+		}
 
-        lastViewport = viewport;
-        lastWidth = width;
-        lastContentH = contentH;
-    }
+		lastViewport = viewport;
+		lastWidth = width;
+		lastContentH = contentH;
+	}
 
-    void noteRewrap() {
-        Widget scrollArea = client.getWidget(InterfaceID.Chatbox.SCROLLAREA);
-        if (scrollArea == null || scrollArea.getScrollHeight() == lastContentH) return;
-        lastWidth = Integer.MIN_VALUE;
-        sync();
-    }
+	void noteRewrap()
+	{
+		Widget scrollArea = client.getWidget(InterfaceID.Chatbox.SCROLLAREA);
+		if (scrollArea == null || scrollArea.getScrollHeight() == lastContentH)
+			return;
+		lastWidth = Integer.MIN_VALUE;
+		sync();
+	}
 
-    private static boolean reanchor(Widget scrollArea, int shift) {
-        if (shift <= 0) return false;
-        shiftDown(scrollArea.getStaticChildren(), shift);
-        shiftDown(scrollArea.getDynamicChildren(), shift);
-        scrollArea.setScrollHeight(scrollArea.getHeight());
-        return true;
-    }
+	private static boolean reanchor(Widget scrollArea, int shift)
+	{
+		if (shift <= 0)
+			return false;
+		shiftDown(scrollArea.getStaticChildren(), shift);
+		shiftDown(scrollArea.getDynamicChildren(), shift);
+		scrollArea.setScrollHeight(scrollArea.getHeight());
+		return true;
+	}
 
-    private static void shiftDown(Widget[] children, int shift) {
-        if (children == null) return;
-        for (Widget child : children) {
-            if (child == null || child.getHeight() <= 0) continue;
-            child.setOriginalY(child.getOriginalY() + shift);
-            child.revalidate();
-        }
-    }
+	private static void shiftDown(Widget[] children, int shift)
+	{
+		if (children == null)
+			return;
+		for (Widget child : children)
+		{
+			if (child == null || child.getHeight() <= 0)
+				continue;
+			child.setOriginalY(child.getOriginalY() + shift);
+			child.revalidate();
+		}
+	}
 
-    private void captureAnchor(Widget scrollArea, int scrollY, int contentH) {
-        clearAnchor();
-        anchorScrollY = scrollY;
-        anchorContentH = contentH;
-        Widget[] rows = scrollArea.getStaticChildren();
-        if (rows == null) return;
-        Widget top = null;
-        for (Widget row : rows) {
+	private void captureAnchor(Widget scrollArea, int scrollY, int contentH)
+	{
+		clearAnchor();
+		anchorScrollY = scrollY;
+		anchorContentH = contentH;
+		Widget[] rows = scrollArea.getStaticChildren();
+		if (rows == null)
+			return;
+		Widget top = null;
+		for (Widget row : rows)
+		{
 
-            if (row == null || row.getHeight() <= 0 || row.getId() < InterfaceID.Chatbox.LINE0) continue;
-            int y = row.getRelativeY();
-            if (y <= scrollY && (top == null || y > top.getRelativeY())) top = row;
-        }
-        if (top == null) return;
-        anchorId = top.getId();
-        anchorOffset = scrollY - top.getRelativeY();
-    }
+			if (row == null || row.getHeight() <= 0 || row.getId() < InterfaceID.Chatbox.LINE0)
+				continue;
+			int y = row.getRelativeY();
+			if (y <= scrollY && (top == null || y > top.getRelativeY()))
+				top = row;
+		}
+		if (top == null)
+			return;
+		anchorId = top.getId();
+		anchorOffset = scrollY - top.getRelativeY();
+	}
 
-    private Integer anchorTarget(int viewport, int contentH) {
-        if (anchorId == -1) return null;
-        Widget row = client.getWidget(anchorId);
-        if (row == null || row.getHeight() <= 0) return null;
-        int offset = Math.min(anchorOffset, row.getHeight());
-        int target = row.getRelativeY() + offset;
-        return Math.max(0, Math.min(Math.max(1, contentH - viewport), target));
-    }
+	private Integer anchorTarget(int viewport, int contentH)
+	{
+		if (anchorId == -1)
+			return null;
+		Widget row = client.getWidget(anchorId);
+		if (row == null || row.getHeight() <= 0)
+			return null;
+		int offset = Math.min(anchorOffset, row.getHeight());
+		int target = row.getRelativeY() + offset;
+		return Math.max(0, Math.min(Math.max(1, contentH - viewport), target));
+	}
 
-    private void clearAnchor() {
-        anchorId = -1;
-        anchorOffset = 0;
-        anchorScrollY = -1;
-        anchorContentH = -1;
-    }
+	private void clearAnchor()
+	{
+		anchorId = -1;
+		anchorOffset = 0;
+		anchorScrollY = -1;
+		anchorContentH = -1;
+	}
 }

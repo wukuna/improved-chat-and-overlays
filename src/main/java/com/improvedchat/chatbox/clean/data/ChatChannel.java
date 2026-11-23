@@ -46,38 +46,16 @@ import org.apache.commons.lang3.tuple.Pair;
 public enum ChatChannel
 {
 
-	CLAN(
-		ImprovedChatConfig::removeClanName,
-		ChannelNameManager::getClanNames,
-		(c, t) -> false,
-		ChannelNameManager::getShortClanName,
-		ImprovedChatConfig::removeClanRank,
-		ImprovedChatConfig::clanChannelColor
-	),
-	GUEST_CLAN(
-		ImprovedChatConfig::removeGuestClanName,
-		ChannelNameManager::getGuestClanNames,
-		(c, t) -> false,
-		ChannelNameManager::getShortGuestClanName,
-		c -> false,
-		ImprovedChatConfig::guestClanChannelColor
-	),
-	FRIENDS_CHAT(
-		ImprovedChatConfig::removeFriendsChatName,
-		ChannelNameManager::getFriendsChatNames,
-		(c, t) -> false,
-		ChannelNameManager::getShortFriendsChatName,
-		c -> false,
-		ImprovedChatConfig::friendsChannelColor
-	),
-	GROUP_IRON(
-		ImprovedChatConfig::removeGroupIronName,
-		ChannelNameManager::getGroupIronNames,
-		(config, tab) -> config.removeGroupIronFromClan() && tab == ChatTab.CLAN,
-		ChannelNameManager::getShortGroupIronName,
-		c -> false,
-		ImprovedChatConfig::groupIronChannelColor
-	);
+	CLAN(ImprovedChatConfig::removeClanName, ChannelNameManager::getClanNames, (c, t) -> false,
+			ChannelNameManager::getShortClanName, ImprovedChatConfig::removeClanRank,
+			ImprovedChatConfig::clanChannelColor),
+	GUEST_CLAN(ImprovedChatConfig::removeGuestClanName, ChannelNameManager::getGuestClanNames, (c, t) -> false,
+			ChannelNameManager::getShortGuestClanName, c -> false, ImprovedChatConfig::guestClanChannelColor),
+	FRIENDS_CHAT(ImprovedChatConfig::removeFriendsChatName, ChannelNameManager::getFriendsChatNames, (c, t) -> false,
+			ChannelNameManager::getShortFriendsChatName, c -> false, ImprovedChatConfig::friendsChannelColor),
+	GROUP_IRON(ImprovedChatConfig::removeGroupIronName, ChannelNameManager::getGroupIronNames,
+			(config, tab) -> config.removeGroupIronFromClan() && tab == ChatTab.CLAN,
+			ChannelNameManager::getShortGroupIronName, c -> false, ImprovedChatConfig::groupIronChannelColor);
 
 	public List<String> getNames(ChannelNameManager channelNameManager)
 	{
@@ -141,10 +119,7 @@ public enum ChatChannel
 			}
 			String widgetChannelName = sanitizeName(channel);
 			String matchedChannelName = channelRemoval.getNames(channelNameManager).stream()
-				.map(CleanChatUtil::sanitizeName)
-				.filter(widgetChannelName::contains)
-				.findFirst()
-				.orElse(null);
+					.map(CleanChatUtil::sanitizeName).filter(widgetChannelName::contains).findFirst().orElse(null);
 
 			if (matchedChannelName != null)
 			{

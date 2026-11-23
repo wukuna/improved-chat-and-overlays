@@ -84,7 +84,8 @@ public abstract class BaseCleanChatOverlay extends Overlay
 			return null;
 		}
 
-		graphics.setClip(chatbox.getCanvasLocation().getX(), chatbox.getCanvasLocation().getY(), chatbox.getWidth(), chatbox.getHeight());
+		graphics.setClip(chatbox.getCanvasLocation().getX(), chatbox.getCanvasLocation().getY(), chatbox.getWidth(),
+				chatbox.getHeight());
 
 		List<ChatWidgetGroup> allChats = List.copyOf(chatWidgetEditor.getChatWidgetGroups());
 		if (allChats.isEmpty())
@@ -98,8 +99,8 @@ public abstract class BaseCleanChatOverlay extends Overlay
 
 		for (ChatWidgetGroup group : allChats)
 		{
-			boolean isVisibleInChat = group.getY() >= chatbox.getCanvasLocation().getY() &&
-				group.getY() + group.getHeight() <= chatbox.getCanvasLocation().getY() + chatbox.getHeight();
+			boolean isVisibleInChat = group.getY() >= chatbox.getCanvasLocation().getY()
+					&& group.getY() + group.getHeight() <= chatbox.getCanvasLocation().getY() + chatbox.getHeight();
 
 			if (isVisibleInChat)
 			{
@@ -125,7 +126,8 @@ public abstract class BaseCleanChatOverlay extends Overlay
 			previousGroup = group;
 		}
 
-		visibleChats.forEach(group -> {
+		visibleChats.forEach(group ->
+		{
 			int x = group.getX();
 			int y = group.getY();
 

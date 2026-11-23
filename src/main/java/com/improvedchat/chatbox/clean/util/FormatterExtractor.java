@@ -39,7 +39,8 @@ import lombok.Value;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-public class FormatterExtractor {
+public class FormatterExtractor
+{
 
 	@Value
 	public static class FormatSegment
@@ -62,7 +63,8 @@ public class FormatterExtractor {
 
 	public static ExtractionResult createFromFormatString(String formatString)
 	{
-		if (!SimpleDateFormatUtil.isValidPattern(formatString)) {
+		if (!SimpleDateFormatUtil.isValidPattern(formatString))
+		{
 			return null;
 		}
 
@@ -144,16 +146,15 @@ public class FormatterExtractor {
 				originalEndPos = text.length();
 			}
 
-			String remainingText = originalEndPos < text.length() ?
-				text.substring(originalEndPos) : "";
+			String remainingText = originalEndPos < text.length() ? text.substring(originalEndPos) : "";
 
 			List<FormatSegment> populatedSegments = new ArrayList<>();
 			for (int i = 0; i < template.segments.size(); i++)
 			{
 				FormatSegment seg = template.segments.get(i);
 				String value = matcher.group(i + 1);
-				populatedSegments.add(new FormatSegment(seg.token, seg.tokenChar, seg.tokenCount,
-					seg.startIndex, seg.endIndex, value));
+				populatedSegments.add(new FormatSegment(seg.token, seg.tokenChar, seg.tokenCount, seg.startIndex,
+						seg.endIndex, value));
 			}
 
 			return new ExtractionResult(formattedOutput, populatedSegments, remainingText);

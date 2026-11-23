@@ -29,29 +29,32 @@
 
 package com.improvedchat.chatbox.resize.internal;
 
-public final class RawScripts {
-    private RawScripts() {}
+public final class RawScripts
+{
+	private RawScripts()
+	{
+	}
 
-    public static final int TOPLEVEL_RELAYOUT = 1972;
+	public static final int TOPLEVEL_RELAYOUT = 1972;
 
-    public static final int RESIZES_CHAT = 924;
+	public static final int RESIZES_CHAT = 924;
 
-    public static final int REWRAPS_CHAT = 663;
+	public static final int REWRAPS_CHAT = 663;
 
-    public static final int TOPLEVEL_ONRESIZE = 904;
+	public static final int TOPLEVEL_ONRESIZE = 904;
 
-    public static final int LAYOUT_ENUM_FIXED = 1129;
-    public static final int LAYOUT_ENUM_OSRS_STRETCH = 1130;
-    public static final int LAYOUT_ENUM_PRE_EOC = 1131;
+	public static final int LAYOUT_ENUM_FIXED = 1129;
+	public static final int LAYOUT_ENUM_OSRS_STRETCH = 1130;
+	public static final int LAYOUT_ENUM_PRE_EOC = 1131;
 
-    public static final int BANKMAIN_SIZE_CHECK_TIMER = 839;
-    public static final int SETTINGS_SIZE_CHECK_TIMER = 3831;
+	public static final int BANKMAIN_SIZE_CHECK_TIMER = 839;
+	public static final int SETTINGS_SIZE_CHECK_TIMER = 3831;
 
-    public static final int SEED_VAULT_SIZE_CHECK_TIMER = 742;
+	public static final int SEED_VAULT_SIZE_CHECK_TIMER = 742;
 
-    public static final int CHAT_TAB_CLICKED = 175;
+	public static final int CHAT_TAB_CLICKED = 175;
 
-    public static final int REDRAW_CHAT_BUTTONS = 178;
+	public static final int REDRAW_CHAT_BUTTONS = 178;
 
-    public static final int COLLAPSED_TAB = 1337;
+	public static final int COLLAPSED_TAB = 1337;
 }

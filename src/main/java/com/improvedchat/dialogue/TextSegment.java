@@ -34,4 +34,3 @@ public class TextSegment
 	private final String text;
 	private final Color color;
 }
-

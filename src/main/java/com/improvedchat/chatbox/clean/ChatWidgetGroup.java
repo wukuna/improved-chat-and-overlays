@@ -137,7 +137,7 @@ public class ChatWidgetGroup
 	}
 
 	public void calculateChannelIndent(ImprovedChatConfig config, String matchedChannelName, String widgetChannelText,
-									   int timestampWidth, boolean isFixedWidthTimestampEnabled, Client client)
+			int timestampWidth, boolean isFixedWidthTimestampEnabled, Client client)
 	{
 		if (channelType == ChatChannel.FRIENDS_CHAT)
 		{
@@ -273,7 +273,7 @@ public class ChatWidgetGroup
 
 		String newText = channel.getText()
 
-			.replaceFirst(wrapWithChannelNameRegex(text), newChannelName);
+				.replaceFirst(wrapWithChannelNameRegex(text), newChannelName);
 
 		if (newText.endsWith(" "))
 		{
@@ -367,7 +367,8 @@ public class ChatWidgetGroup
 			if (timestamp == null)
 			{
 				timestampX = -1;
-				log.debug("Timestamp could not be extracted from template: `{}`, widget:`{}`, or opposite widget:`{}`", template, widget.getText(), oppositeWidget.getText());
+				log.debug("Timestamp could not be extracted from template: `{}`, widget:`{}`, or opposite widget:`{}`",
+						template, widget.getText(), oppositeWidget.getText());
 				return;
 			}
 			widget = oppositeWidget;
@@ -378,8 +379,8 @@ public class ChatWidgetGroup
 		applyFixedTimestampSlot(widget, timestamp.getRemainingText(), actualTimestampWidth, timestampWidth, client);
 	}
 
-	private void applyFixedTimestampSlot(Widget timestampWidget, String remainingText,
-		int actualTimestampWidth, int targetTimestampWidth, Client client)
+	private void applyFixedTimestampSlot(Widget timestampWidget, String remainingText, int actualTimestampWidth,
+			int targetTimestampWidth, Client client)
 	{
 		int spaceWidth = max(1, getTextLength(" ", client));
 		int targetWidth = max(0, targetTimestampWidth);
@@ -428,13 +429,9 @@ public class ChatWidgetGroup
 	@Override
 	public String toString()
 	{
-		return "ChatWidgetGroup{" + ",\n" +
-			"channel=" + channel.getText() + ",\n" +
-			"rank=" + rank.getSpriteId() + ",\n" +
-			"name=" + name.getText() + ",\n" +
-			"message=" + message.getText() + ",\n" +
-			"channelType=" + (channelType != null ? channel.getName() : null) + ",\n" +
-			"timestamp=" + (timestamp != null ? timestamp.getFormattedOutput() : null) + "\n" +
-			'}';
+		return "ChatWidgetGroup{" + ",\n" + "channel=" + channel.getText() + ",\n" + "rank=" + rank.getSpriteId()
+				+ ",\n" + "name=" + name.getText() + ",\n" + "message=" + message.getText() + ",\n" + "channelType="
+				+ (channelType != null ? channel.getName() : null) + ",\n" + "timestamp="
+				+ (timestamp != null ? timestamp.getFormattedOutput() : null) + "\n" + '}';
 	}
 }

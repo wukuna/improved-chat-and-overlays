@@ -33,36 +33,49 @@ import com.improvedchat.ImprovedChatConfig;
 
 import com.improvedchat.ImprovedChatConfig.Revert;
 
-public final class SizeClamps {
-    private SizeClamps() {}
+public final class SizeClamps
+{
+	private SizeClamps()
+	{
+	}
 
-    public static final int MAX_DIMENSION_CHANGE = 10000;
+	public static final int MAX_DIMENSION_CHANGE = 10000;
 
-    public static final int MIN_HEIGHT_CHANGE = -ChatGeometry.CHATBOX_SLOT_H;
-    public static final int MIN_WIDTH_CHANGE = -ChatGeometry.CHATBOX_SPRITE_W;
+	public static final int MIN_HEIGHT_CHANGE = -ChatGeometry.CHATBOX_SLOT_H;
+	public static final int MIN_WIDTH_CHANGE = -ChatGeometry.CHATBOX_SPRITE_W;
 
-    public static int maxHeightChange(boolean fixedLayout, int canvasH) {
-        return fixedLayout ? ChatGeometry.FIXED_CHAT_Y : Math.max(0, canvasH - ChatGeometry.CHATBOX_SLOT_H);
-    }
+	public static int maxHeightChange(boolean fixedLayout, int canvasH)
+	{
+		return fixedLayout ? ChatGeometry.FIXED_CHAT_Y : Math.max(0, canvasH - ChatGeometry.CHATBOX_SLOT_H);
+	}
 
-    public static int maxWidthChange(int canvasW) {
-        return Math.max(0, canvasW - ChatGeometry.CHATBOX_SPRITE_W);
-    }
+	public static int maxWidthChange(int canvasW)
+	{
+		return Math.max(0, canvasW - ChatGeometry.CHATBOX_SPRITE_W);
+	}
 
-    public static int clamp(int delta, boolean fixedLayout, boolean modalClamps, boolean dialogOpen, ImprovedChatConfig config) {
-        if (modalClamps) {
-            Revert revert = config.revertForModals();
+	public static int clamp(int delta, boolean fixedLayout, boolean modalClamps, boolean dialogOpen,
+			ImprovedChatConfig config)
+	{
+		if (modalClamps)
+		{
+			Revert revert = config.revertForModals();
 
-            if (delta > 0 && (fixedLayout || revert.ungrows())) delta = 0;
-            if (delta < 0 && revert.unshrinks()) delta = 0;
-        }
+			if (delta > 0 && (fixedLayout || revert.ungrows()))
+				delta = 0;
+			if (delta < 0 && revert.unshrinks())
+				delta = 0;
+		}
 
-        if (dialogOpen) {
-            Revert revert = config.revertForDialogs();
-            if (delta > 0 && revert.ungrows()) delta = 0;
-            if (delta < 0 && revert.unshrinks()) delta = 0;
-        }
+		if (dialogOpen)
+		{
+			Revert revert = config.revertForDialogs();
+			if (delta > 0 && revert.ungrows())
+				delta = 0;
+			if (delta < 0 && revert.unshrinks())
+				delta = 0;
+		}
 
-        return delta;
-    }
+		return delta;
+	}
 }

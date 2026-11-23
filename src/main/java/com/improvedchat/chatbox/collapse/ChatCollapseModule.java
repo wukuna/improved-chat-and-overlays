@@ -59,180 +59,222 @@ import com.improvedchat.chatbox.resize.internal.RawScripts;
 
 @Slf4j
 @Singleton
-public class ChatCollapseModule {
-    @Inject
-    private Client client;
-    @Inject
-    private ClientThread clientThread;
-    @Inject
-    private ChatWidgetManager widgetManager;
+public class ChatCollapseModule
+{
+	@Inject
+	private Client client;
+	@Inject
+	private ClientThread clientThread;
+	@Inject
+	private ChatWidgetManager widgetManager;
 
-    private final ChatState state = new ChatState();
+	private final ChatState state = new ChatState();
 
-    @Inject
-    private ImprovedChatConfig config;
-    @Inject
-    private EventBus eventBus;
-    @Inject
-    private ChatboxOpacityModule chatboxOpacityModule;
-    @Inject
-    private KeyManager keyManager;
-    @Inject
-    private ChatResizeModule chatResizeModule;
+	@Inject
+	private ImprovedChatConfig config;
+	@Inject
+	private EventBus eventBus;
+	@Inject
+	private ChatboxOpacityModule chatboxOpacityModule;
+	@Inject
+	private KeyManager keyManager;
+	@Inject
+	private ChatResizeModule chatResizeModule;
 
-    private boolean started;
-    private int lastOpenTab;
+	private boolean started;
+	private int lastOpenTab;
 
-    private final HotkeyListener collapseHotkey = new HotkeyListener(() -> config.toggleShowChat()) {
-        @Override public void hotkeyPressed() {
-            clientThread.invoke(ChatCollapseModule.this::toggleChat);
-        }
-    };
+	private final HotkeyListener collapseHotkey = new HotkeyListener(() -> config.toggleShowChat())
+	{
+		@Override
+		public void hotkeyPressed()
+		{
+			clientThread.invoke(ChatCollapseModule.this::toggleChat);
+		}
+	};
 
-    void toggleChat() {
-        if (!started || client.getGameState() != GameState.LOGGED_IN) return;
-        if (config.enableResizableChat()) {
-            chatResizeModule.toggleChat();
-        } else if (client.isResized()) {
-            int tab = client.getVarcIntValue(VarClientID.CHAT_VIEW);
-            if (tab >= 0 && tab <= 6) lastOpenTab = tab;
-            client.runScript(RawScripts.CHAT_TAB_CLICKED, 1,
-                tab == RawScripts.COLLAPSED_TAB ? lastOpenTab : tab);
-        }
-    }
+	void toggleChat()
+	{
+		if (!started || client.getGameState() != GameState.LOGGED_IN)
+			return;
+		if (config.enableResizableChat())
+		{
+			chatResizeModule.toggleChat();
+		}
+		else if (client.isResized())
+		{
+			int tab = client.getVarcIntValue(VarClientID.CHAT_VIEW);
+			if (tab >= 0 && tab <= 6)
+				lastOpenTab = tab;
+			client.runScript(RawScripts.CHAT_TAB_CLICKED, 1, tab == RawScripts.COLLAPSED_TAB ? lastOpenTab : tab);
+		}
+	}
 
-    public synchronized void startUp() {
-        if (started || !config.enableCollapsibleChat()) {
-            return;
-        }
-        started = true;
-        lastOpenTab = 0;
-        keyManager.registerKeyListener(collapseHotkey);
-        state.reset();
-        eventBus.register(this);
-        clientThread.invokeLater(this::refreshAll);
-    }
+	public synchronized void startUp()
+	{
+		if (started || !config.enableCollapsibleChat())
+		{
+			return;
+		}
+		started = true;
+		lastOpenTab = 0;
+		keyManager.registerKeyListener(collapseHotkey);
+		state.reset();
+		eventBus.register(this);
+		clientThread.invokeLater(this::refreshAll);
+	}
 
-    public synchronized void shutDown() {
-        if (!started) {
-            return;
-        }
-        started = false;
-        keyManager.unregisterKeyListener(collapseHotkey);
-        eventBus.unregister(this);
-        state.reset();
-        clientThread.invokeLater(() -> {
-            refreshChatWidgets();
-            client.runScript(113);
-            chatboxOpacityModule.reapplyAfterChatMutation();
-        });
-    }
+	public synchronized void shutDown()
+	{
+		if (!started)
+		{
+			return;
+		}
+		started = false;
+		keyManager.unregisterKeyListener(collapseHotkey);
+		eventBus.unregister(this);
+		state.reset();
+		clientThread.invokeLater(() ->
+		{
+			refreshChatWidgets();
+			client.runScript(113);
+			chatboxOpacityModule.reapplyAfterChatMutation();
+		});
+	}
 
-    private void refreshAll() {
-        widgetManager.setupMouseListeners(state, this::refreshChatWidgets);
-        updateChatState();
-        refreshChatWidgets();
-    }
+	private void refreshAll()
+	{
+		widgetManager.setupMouseListeners(state, this::refreshChatWidgets);
+		updateChatState();
+		refreshChatWidgets();
+	}
 
-    private void refreshChatWidgets() {
-        widgetManager.updateChatWidgets(state);
-        chatboxOpacityModule.reapplyAfterChatMutation();
-    }
+	private void refreshChatWidgets()
+	{
+		widgetManager.updateChatWidgets(state);
+		chatboxOpacityModule.reapplyAfterChatMutation();
+	}
 
-    @Subscribe(priority = -1)
-    public void onBeforeRender(BeforeRender event) {
+	@Subscribe(priority = -1)
+	public void onBeforeRender(BeforeRender event)
+	{
 
-        if (!started) return;
-        updateChatState();
-        widgetManager.updateChatWidgets(state);
-    }
+		if (!started)
+			return;
+		updateChatState();
+		widgetManager.updateChatWidgets(state);
+	}
 
-    @Subscribe
-    void onScriptPostFired(ScriptPostFired event) {
-        if (event.getScriptId() == ScriptID.CHAT_PROMPT_INIT) {
-            refreshAll();
-        }
-    }
+	@Subscribe
+	void onScriptPostFired(ScriptPostFired event)
+	{
+		if (event.getScriptId() == ScriptID.CHAT_PROMPT_INIT)
+		{
+			refreshAll();
+		}
+	}
 
-    @Subscribe
-    public void onMenuOptionClicked(MenuOptionClicked event) {
-        if (!"Switch tab".equals(event.getMenuOption())) return;
+	@Subscribe
+	public void onMenuOptionClicked(MenuOptionClicked event)
+	{
+		if (!"Switch tab".equals(event.getMenuOption()))
+			return;
 
-        clientThread.invokeLater(() -> {
-            updateChatState();
-            refreshChatWidgets();
-        });
-    }
+		clientThread.invokeLater(() ->
+		{
+			updateChatState();
+			refreshChatWidgets();
+		});
+	}
 
-    @Subscribe
-    void onVarClientIntChanged(VarClientIntChanged event) {
-        if (event.getIndex() == VarClientID.CHAT_LASTREBUILD) {
-            refreshAll();
-        }
-    }
+	@Subscribe
+	void onVarClientIntChanged(VarClientIntChanged event)
+	{
+		if (event.getIndex() == VarClientID.CHAT_LASTREBUILD)
+		{
+			refreshAll();
+		}
+	}
 
-    @Subscribe
-    void onConfigChanged(ConfigChanged event) {
-        if (ImprovedChatConfig.GROUP.equals(event.getGroup())) {
-            clientThread.invokeLater(this::refreshChatWidgets);
-        }
-    }
+	@Subscribe
+	void onConfigChanged(ConfigChanged event)
+	{
+		if (ImprovedChatConfig.GROUP.equals(event.getGroup()))
+		{
+			clientThread.invokeLater(this::refreshChatWidgets);
+		}
+	}
 
-    @Subscribe
-    public void onChatMessage(ChatMessage event) {
-        if (state.isCollapsed()) {
-            if (isSubscribedToChatMessageType(event.getType())) {
-                state.hasUnseenMessages = true;
-            }
-        }
-        clientThread.invokeLater(this::refreshChatWidgets);
-    }
+	@Subscribe
+	public void onChatMessage(ChatMessage event)
+	{
+		if (state.isCollapsed())
+		{
+			if (isSubscribedToChatMessageType(event.getType()))
+			{
+				state.hasUnseenMessages = true;
+			}
+		}
+		clientThread.invokeLater(this::refreshChatWidgets);
+	}
 
-    @Subscribe
-    public void onGameTick(GameTick event) {
-        if (config.collapsedButtonContent() == ImprovedChatConfig.CollapsedButtonContent.REPORT_BUTTON_TEXT) {
-            clientThread.invokeLater(this::refreshChatWidgets);
-        }
-    }
+	@Subscribe
+	public void onGameTick(GameTick event)
+	{
+		if (config.collapsedButtonContent() == ImprovedChatConfig.CollapsedButtonContent.REPORT_BUTTON_TEXT)
+		{
+			clientThread.invokeLater(this::refreshChatWidgets);
+		}
+	}
 
-    private boolean isUsingSplitPrivateChat() {
-        return client.getVarpValue(VarPlayerID.OPTION_PM) == 1;
-    }
+	private boolean isUsingSplitPrivateChat()
+	{
+		return client.getVarpValue(VarPlayerID.OPTION_PM) == 1;
+	}
 
-    private boolean isPrivateChatHiddenWithChat() {
-        return client.getVarbitValue(VarbitID.HIDE_PM_ALONGSIDE_CHATBOX) == 1;
-    }
+	private boolean isPrivateChatHiddenWithChat()
+	{
+		return client.getVarbitValue(VarbitID.HIDE_PM_ALONGSIDE_CHATBOX) == 1;
+	}
 
-    private boolean arePrivateMessagesHiddenOnCollapse() {
-        return !isUsingSplitPrivateChat() || isPrivateChatHiddenWithChat();
-    }
+	private boolean arePrivateMessagesHiddenOnCollapse()
+	{
+		return !isUsingSplitPrivateChat() || isPrivateChatHiddenWithChat();
+	}
 
-    private boolean isSubscribedToChatMessageType(ChatMessageType messageType) {
-        switch (messageType) {
-            case PUBLICCHAT:
-                return config.highlightOnUnreadPublicMessages();
-            case PRIVATECHAT:
-                return config.highlightOnUnreadPrivateMessages() && arePrivateMessagesHiddenOnCollapse();
-            case CLAN_CHAT:
-                return config.highlightOnUnreadClanChatMessages();
-            case TRADE:
-                return config.highlightOnUnreadTradeMessages();
-            case FRIENDSCHAT:
-                return config.highlightOnUnreadFriendsChatMessages();
-            default:
-                return false;
-        }
-    }
+	private boolean isSubscribedToChatMessageType(ChatMessageType messageType)
+	{
+		switch (messageType)
+		{
+			case PUBLICCHAT:
+				return config.highlightOnUnreadPublicMessages();
+			case PRIVATECHAT:
+				return config.highlightOnUnreadPrivateMessages() && arePrivateMessagesHiddenOnCollapse();
+			case CLAN_CHAT:
+				return config.highlightOnUnreadClanChatMessages();
+			case TRADE:
+				return config.highlightOnUnreadTradeMessages();
+			case FRIENDSCHAT:
+				return config.highlightOnUnreadFriendsChatMessages();
+			default:
+				return false;
+		}
+	}
 
-    private void updateChatState() {
-        int tab = client.getVarcIntValue(VarClientID.CHAT_VIEW);
-        if (tab >= 0 && tab <= 6) lastOpenTab = tab;
-        state.selectedChatButton = widgetManager.getSelectedChatButton();
-        if (state.selectedChatButton == null) {
-            state.collapseState = ChatCollapseState.COLLAPSED;
-        } else {
-            state.collapseState = ChatCollapseState.EXPANDED;
-            state.hasUnseenMessages = false;
-        }
-    }
+	private void updateChatState()
+	{
+		int tab = client.getVarcIntValue(VarClientID.CHAT_VIEW);
+		if (tab >= 0 && tab <= 6)
+			lastOpenTab = tab;
+		state.selectedChatButton = widgetManager.getSelectedChatButton();
+		if (state.selectedChatButton == null)
+		{
+			state.collapseState = ChatCollapseState.COLLAPSED;
+		}
+		else
+		{
+			state.collapseState = ChatCollapseState.EXPANDED;
+			state.hasUnseenMessages = false;
+		}
+	}
 }

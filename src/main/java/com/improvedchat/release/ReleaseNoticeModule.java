@@ -18,64 +18,85 @@ import net.runelite.client.events.ProfileChanged;
 @Singleton
 public final class ReleaseNoticeModule
 {
-    static final String RELEASE = "2026-11-13-clean-contours";
-    static final String SEEN_KEY = "releaseNoticeId";
-    private static final String[] UPDATES = {
-        "New speech-bubble sidebar icon with clean contours and a green accent.",
-        "The hidden chatbox choice now survives logins and restarts for each profile.",
-        "Input dock buttons reliably select where you type while preserving your visible chat tab and draft.",
-        "Adjust each overlay's line spacing under Style > Text; 0 uses compact spacing.",
-        "Compatible free overlays and input docks can join Interface Layout anchors when that feature is available.",
-        "Reduced dock and animated-border rendering work.",
-        "Full Twitch chat integration is in progress."
-    };
+	static final String RELEASE = "2026-11-23-sidebar-and-previews";
+	static final String SEEN_KEY = "releaseNoticeId";
+	private static final String[] UPDATES = {
+			"Edit overlays inline under Overlays, with Input, Chatbox and General tabs for shared controls.",
+			"Overlay backgrounds can follow RuneLite or keep custom colors and images.",
+			"Your saved overlays, input choices and chatbox visibility are preserved." };
 
-    @Inject private Client client;
-    @Inject private ClientThread clientThread;
-    @Inject private ConfigManager configManager;
-    @Inject private ChatMessageManager chat;
-    @Inject private net.runelite.client.eventbus.EventBus eventBus;
-    private volatile boolean running;
-    private volatile int generation;
+	@Inject
+	private Client client;
+	@Inject
+	private ClientThread clientThread;
+	@Inject
+	private ConfigManager configManager;
+	@Inject
+	private ChatMessageManager chat;
+	@Inject
+	private net.runelite.client.eventbus.EventBus eventBus;
+	private volatile boolean running;
+	private volatile int generation;
 
-    public synchronized void startUp() { if (running) return; running = true; generation++; eventBus.register(this); schedule(); }
-    public synchronized void shutDown() { if (!running) return; running = false; generation++; eventBus.unregister(this); }
+	public synchronized void startUp()
+	{
+		if (running)
+			return;
+		running = true;
+		generation++;
+		eventBus.register(this);
+		schedule();
+	}
 
-    private void schedule()
-    {
-        final int scheduledGeneration = generation;
-        clientThread.invokeLater(() -> {
-            if (running && generation == scheduledGeneration) showIfNeeded();
-        });
-    }
+	public synchronized void shutDown()
+	{
+		if (!running)
+			return;
+		running = false;
+		generation++;
+		eventBus.unregister(this);
+	}
 
-    private void showIfNeeded()
-    {
-        if (client.getGameState() != GameState.LOGGED_IN
-            || RELEASE.equals(configManager.getConfiguration("improvedchat", SEEN_KEY)))
-            return;
-        send("Updates:<br>* " + String.join("<br>* ", UPDATES));
-        configManager.setConfiguration("improvedchat", SEEN_KEY, RELEASE);
-    }
+	private void schedule()
+	{
+		final int scheduledGeneration = generation;
+		clientThread.invokeLater(() ->
+		{
+			if (running && generation == scheduledGeneration)
+				showIfNeeded();
+		});
+	}
 
-    private void send(String text)
-    {
-        String message = new ChatMessageBuilder().append(ChatColorType.NORMAL).append("[")
-            .append(ChatColorType.HIGHLIGHT).append("Improved Chat and Overlays")
-            .append(ChatColorType.NORMAL).append("] ").build() + text;
-        chat.queue(QueuedMessage.builder().type(ChatMessageType.CONSOLE)
-            .runeLiteFormattedMessage(message).build());
-    }
+	private void showIfNeeded()
+	{
+		if (client.getGameState() != GameState.LOGGED_IN
+				|| RELEASE.equals(configManager.getConfiguration("improvedchat", SEEN_KEY)))
+			return;
+		send("Updates:<br>* " + String.join("<br>* ", UPDATES));
+		configManager.setConfiguration("improvedchat", SEEN_KEY, RELEASE);
+	}
 
-    @Subscribe public void onGameStateChanged(GameStateChanged event)
-    {
-        if (running && event.getGameState() == GameState.LOGGED_IN) schedule();
-    }
+	private void send(String text)
+	{
+		String message = new ChatMessageBuilder().append(ChatColorType.NORMAL).append("[")
+				.append(ChatColorType.HIGHLIGHT).append("Improved Chat and Overlays").append(ChatColorType.NORMAL)
+				.append("] ").build() + text;
+		chat.queue(QueuedMessage.builder().type(ChatMessageType.CONSOLE).runeLiteFormattedMessage(message).build());
+	}
 
-    @Subscribe public void onProfileChanged(ProfileChanged event)
-    {
+	@Subscribe
+	public void onGameStateChanged(GameStateChanged event)
+	{
+		if (running && event.getGameState() == GameState.LOGGED_IN)
+			schedule();
+	}
 
-        generation++;
-        if (running) schedule();
-    }
+	@Subscribe
+	public void onProfileChanged(ProfileChanged event)
+	{
+
+		generation++;
+		if (running)
+			schedule();
+	}
 }

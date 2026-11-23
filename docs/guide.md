@@ -6,6 +6,10 @@ Give each conversation its own space with customizable chat overlays, filters, f
 
 [Features](#features) · [Getting started](#getting-started) · [Usage](#usage) · [Saved settings](#saved-settings) · [Compatibility](#compatibility) · [Inspiration and recipe](#inspiration-and-recipe) · [Support](#support) · [License and attribution](#license-and-attribution)
 
+## Side panel
+
+Use **Overlays, Input, Chatbox and General** for focused controls. Choose an overlay below **Overlays**, then edit **Messages**, **Style**, **Colors** and **Alerts** inline. **Manage overlays** still opens the larger editor. Input dock controls are under **Input**. Overlay backgrounds can follow RuneLite's background color; saved custom colors and images remain available.
+
 ## Features
 
 - **Chat input dock:** selectable Public, Clan, Channel and available GIM buttons, automatic sizing, adjustable scale and attachment to an overlay. Buttons change the input destination only.
@@ -34,7 +38,7 @@ Give each conversation its own space with customizable chat overlays, filters, f
 1. Use the normal plugin settings for native chatbox size, collapse controls, cleanup, opacity and dialogue styling.
 2. Open **Create** in the side panel to start with a preset or a custom overlay.
 3. Click an overlay name under **Overlays** to open its resizable editor. Use **Messages**, **Style**, **Colors** and **Alerts**, then try **Preview** while logged in.
-4. For input buttons, open **Tools → Chat input dock → Show input dock**, choose the buttons you want and select floating or attached placement.
+4. For input buttons, open **Input → Chat input dock → Show input dock**, choose the buttons you want and select floating or attached placement.
 5. To remove the native chatbox and its static buttons, assign **Chatbox → Hide entire chatbox hotkey** in RuneLite’s plugin settings.
 
 **Hide the toolbar button:** open RuneLite’s plugin settings → **Overlay setup: side panel → Hide side panel**. Overlays continue working. Clear that setting in the normal plugin list to restore access to the editor. This hides the toolbar button, not the plugin’s entry in RuneLite settings.

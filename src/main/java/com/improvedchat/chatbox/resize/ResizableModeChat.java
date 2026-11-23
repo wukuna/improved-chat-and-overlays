@@ -46,195 +46,222 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 @Singleton
-public class ResizableModeChat {
-    private final Client client;
-    private final ImprovedChatConfig config;
-    private final SecondarySize swapSize;
-    private final ChatBackgroundGraphic bgGraphic;
-    private final PrivateMessageSplit pmSplit;
-    private final ChatDialogBoxes dialogBoxes;
-    private final TopLevelModals mainModals;
-    private final RuneLiteHudAnchors hudAnchors;
+public class ResizableModeChat
+{
+	private final Client client;
+	private final ImprovedChatConfig config;
+	private final SecondarySize swapSize;
+	private final ChatBackgroundGraphic bgGraphic;
+	private final PrivateMessageSplit pmSplit;
+	private final ChatDialogBoxes dialogBoxes;
+	private final TopLevelModals mainModals;
+	private final RuneLiteHudAnchors hudAnchors;
 
-    private int lastOpenTab;
-    private boolean lastCollapsed;
-    private boolean relayoutNeeded;
-    private boolean enablePending;
-    private int lastAppliedWidth = -1;
-    private int lastAppliedHeight = -1;
+	private int lastOpenTab;
+	private boolean lastCollapsed;
+	private boolean relayoutNeeded;
+	private boolean enablePending;
+	private int lastAppliedWidth = -1;
+	private int lastAppliedHeight = -1;
 
-    @Inject
-    ResizableModeChat(
-        Client client, ImprovedChatConfig config, SecondarySize swapSize,
-        ChatBackgroundGraphic bgGraphic, PrivateMessageSplit pmSplit,
-        ChatDialogBoxes dialogBoxes, TopLevelModals mainModals,
-        RuneLiteHudAnchors hudAnchors
-    ) {
-        this.client = client;
-        this.config = config;
-        this.swapSize = swapSize;
-        this.bgGraphic = bgGraphic;
-        this.pmSplit = pmSplit;
-        this.dialogBoxes = dialogBoxes;
-        this.mainModals = mainModals;
-        this.hudAnchors = hudAnchors;
-    }
+	@Inject
+	ResizableModeChat(Client client, ImprovedChatConfig config, SecondarySize swapSize, ChatBackgroundGraphic bgGraphic,
+			PrivateMessageSplit pmSplit, ChatDialogBoxes dialogBoxes, TopLevelModals mainModals,
+			RuneLiteHudAnchors hudAnchors)
+	{
+		this.client = client;
+		this.config = config;
+		this.swapSize = swapSize;
+		this.bgGraphic = bgGraphic;
+		this.pmSplit = pmSplit;
+		this.dialogBoxes = dialogBoxes;
+		this.mainModals = mainModals;
+		this.hudAnchors = hudAnchors;
+	}
 
-    void onEnable() {
-        if (apply(swapSize.effectiveHeightChange() == 0 && swapSize.effectiveWidthChange() == 0) == null) {
-            enablePending = true;
-        } else {
-            ChatRebuild.now(client, RawScripts.RESIZES_CHAT);
-            mainModals.relayout();
-            consumeRelayoutNeeded();
-        }
-    }
+	void onEnable()
+	{
+		if (apply(swapSize.effectiveHeightChange() == 0 && swapSize.effectiveWidthChange() == 0) == null)
+		{
+			enablePending = true;
+		}
+		else
+		{
+			ChatRebuild.now(client, RawScripts.RESIZES_CHAT);
+			mainModals.relayout();
+			consumeRelayoutNeeded();
+		}
+	}
 
-    boolean consumeEnablePending() {
-        boolean pending = enablePending;
-        enablePending = false;
-        return pending;
-    }
+	boolean consumeEnablePending()
+	{
+		boolean pending = enablePending;
+		enablePending = false;
+		return pending;
+	}
 
-    Dimension apply(boolean force) {
-        Widget universe = client.getWidget(InterfaceID.Chatbox.UNIVERSE);
-        if (universe == null) return null;
-        Widget chatArea = client.getWidget(InterfaceID.Chatbox.CHATAREA);
-        if (chatArea == null) return null;
-        Widget slot = universe.getParent();
-        if (slot == null || slot.getId() == InterfaceID.Toplevel.CHAT_CONTAINER) return null;
+	Dimension apply(boolean force)
+	{
+		Widget universe = client.getWidget(InterfaceID.Chatbox.UNIVERSE);
+		if (universe == null)
+			return null;
+		Widget chatArea = client.getWidget(InterfaceID.Chatbox.CHATAREA);
+		if (chatArea == null)
+			return null;
+		Widget slot = universe.getParent();
+		if (slot == null || slot.getId() == InterfaceID.Toplevel.CHAT_CONTAINER)
+			return null;
 
-        boolean dialogOpen = dialogBoxes.isDialogOpen();
-        int widthChange = SizeClamps.clamp(swapSize.effectiveWidthChange(), false, false, dialogOpen, config);
-        int heightChange = SizeClamps.clamp(effectiveHeightChange(dialogOpen), false, mainModals.isModalOpen(), dialogOpen, config);
+		boolean dialogOpen = dialogBoxes.isDialogOpen();
+		int widthChange = SizeClamps.clamp(swapSize.effectiveWidthChange(), false, false, dialogOpen, config);
+		int heightChange = SizeClamps.clamp(effectiveHeightChange(dialogOpen), false, mainModals.isModalOpen(),
+				dialogOpen, config);
 
-        int openTab = client.getVarcIntValue(VarClientID.CHAT_VIEW);
-        boolean collapsed = openTab == RawScripts.COLLAPSED_TAB;
-        if (!collapsed) lastOpenTab = openTab;
-        if (collapsed != lastCollapsed) {
-            lastCollapsed = collapsed;
-            relayoutNeeded = true;
-        }
+		int openTab = client.getVarcIntValue(VarClientID.CHAT_VIEW);
+		boolean collapsed = openTab == RawScripts.COLLAPSED_TAB;
+		if (!collapsed)
+			lastOpenTab = openTab;
+		if (collapsed != lastCollapsed)
+		{
+			lastCollapsed = collapsed;
+			relayoutNeeded = true;
+		}
 
-        int slotW = ChatGeometry.CHATBOX_SPRITE_W + widthChange;
+		int slotW = ChatGeometry.CHATBOX_SPRITE_W + widthChange;
 
-        int slotH = Math.max(0, ChatGeometry.CHATBOX_SLOT_H + heightChange);
-        int backgroundH = Math.max(0, ChatGeometry.CHATBOX_SPRITE_H + heightChange);
+		int slotH = Math.max(0, ChatGeometry.CHATBOX_SLOT_H + heightChange);
+		int backgroundH = Math.max(0, ChatGeometry.CHATBOX_SPRITE_H + heightChange);
 
-        if (slotW != lastAppliedWidth || slotH != lastAppliedHeight) {
-            lastAppliedWidth = slotW;
-            lastAppliedHeight = slotH;
-            relayoutNeeded = true;
-        }
+		if (slotW != lastAppliedWidth || slotH != lastAppliedHeight)
+		{
+			lastAppliedWidth = slotW;
+			lastAppliedHeight = slotH;
+			relayoutNeeded = true;
+		}
 
-        hudAnchors.sync(heightChange);
-        if (hudAnchors.consumeLayoutChanged()) {
-            relayoutNeeded = true;
-        }
+		hudAnchors.sync(heightChange);
+		if (hudAnchors.consumeLayoutChanged())
+		{
+			relayoutNeeded = true;
+		}
 
-        if (!force &&
-            slot.getWidth() == slotW && slot.getHeight() == slotH &&
-            universe.getWidth() == slotW && universe.getHeight() == slotH &&
-            chatArea.getWidth() == slotW &&
-            bgGraphic.tabBarMatches(widthChange)
-        ) {
-            bgGraphic.resizeTabBar(widthChange);
-            bgGraphic.syncBackground(slotW, backgroundH, dialogOpen);
-            if (dialogOpen) dialogBoxes.centerDialogs();
-            bgGraphic.syncBorder(chatArea, false, dialogOpen);
-            pmSplit.resizePmBox(slotW);
-            sizeHpBarBand(slotH);
-            return new Dimension(slotW, slotH);
-        }
+		if (!force && slot.getWidth() == slotW && slot.getHeight() == slotH && universe.getWidth() == slotW
+				&& universe.getHeight() == slotH && chatArea.getWidth() == slotW
+				&& bgGraphic.tabBarMatches(widthChange))
+		{
+			bgGraphic.resizeTabBar(widthChange);
+			bgGraphic.syncBackground(slotW, backgroundH, dialogOpen);
+			if (dialogOpen)
+				dialogBoxes.centerDialogs();
+			bgGraphic.syncBorder(chatArea, false, dialogOpen);
+			pmSplit.resizePmBox(slotW);
+			sizeHpBarBand(slotH);
+			return new Dimension(slotW, slotH);
+		}
 
-        slot.setSize(slotW, slotH);
-        slot.revalidate();
+		slot.setSize(slotW, slotH);
+		slot.revalidate();
 
-        universe.setSize(slotW, slotH, WidgetSizeMode.ABSOLUTE, WidgetSizeMode.ABSOLUTE);
-        universe.setForcedPosition(0, 0);
-        universe.revalidate();
+		universe.setSize(slotW, slotH, WidgetSizeMode.ABSOLUTE, WidgetSizeMode.ABSOLUTE);
+		universe.setForcedPosition(0, 0);
+		universe.revalidate();
 
-        chatArea.setOriginalWidth(slotW);
+		chatArea.setOriginalWidth(slotW);
 
-        bgGraphic.resizeTabBar(widthChange);
-        Widgets.revalidateChildren(universe);
-        bgGraphic.syncBorder(chatArea, true, dialogOpen);
-        bgGraphic.syncBackground(slotW, backgroundH, dialogOpen);
-        if (dialogOpen) dialogBoxes.centerDialogs();
-        pmSplit.resizePmBox(slotW);
-        sizeHpBarBand(slotH);
+		bgGraphic.resizeTabBar(widthChange);
+		Widgets.revalidateChildren(universe);
+		bgGraphic.syncBorder(chatArea, true, dialogOpen);
+		bgGraphic.syncBackground(slotW, backgroundH, dialogOpen);
+		if (dialogOpen)
+			dialogBoxes.centerDialogs();
+		pmSplit.resizePmBox(slotW);
+		sizeHpBarBand(slotH);
 
-        return new Dimension(slotW, slotH);
-    }
+		return new Dimension(slotW, slotH);
+	}
 
-    void restore() {
-        lastCollapsed = false;
-        relayoutNeeded = false;
-        enablePending = false;
-        lastAppliedWidth = -1;
-        lastAppliedHeight = -1;
+	void restore()
+	{
+		lastCollapsed = false;
+		relayoutNeeded = false;
+		enablePending = false;
+		lastAppliedWidth = -1;
+		lastAppliedHeight = -1;
 
-        Widget universe = client.getWidget(InterfaceID.Chatbox.UNIVERSE);
-        if (universe == null) return;
+		Widget universe = client.getWidget(InterfaceID.Chatbox.UNIVERSE);
+		if (universe == null)
+			return;
 
-        Widget slot = universe.getParent();
-        if (slot != null && slot.getId() != InterfaceID.Toplevel.CHAT_CONTAINER) {
-            slot.setSize(ChatGeometry.CHATBOX_SPRITE_W, ChatGeometry.CHATBOX_SLOT_H);
+		Widget slot = universe.getParent();
+		if (slot != null && slot.getId() != InterfaceID.Toplevel.CHAT_CONTAINER)
+		{
+			slot.setSize(ChatGeometry.CHATBOX_SPRITE_W, ChatGeometry.CHATBOX_SLOT_H);
 
-            slot.revalidate();
-        }
+			slot.revalidate();
+		}
 
-        universe.setSize(0, 0, WidgetSizeMode.MINUS, WidgetSizeMode.MINUS);
-        universe.setForcedPosition(-1, -1);
-        universe.revalidate();
+		universe.setSize(0, 0, WidgetSizeMode.MINUS, WidgetSizeMode.MINUS);
+		universe.setForcedPosition(-1, -1);
+		universe.revalidate();
 
-        Widget chatArea = client.getWidget(InterfaceID.Chatbox.CHATAREA);
-        if (chatArea != null) chatArea.setOriginalWidth(ChatGeometry.CHATBOX_SPRITE_W);
+		Widget chatArea = client.getWidget(InterfaceID.Chatbox.CHATAREA);
+		if (chatArea != null)
+			chatArea.setOriginalWidth(ChatGeometry.CHATBOX_SPRITE_W);
 
-        bgGraphic.resizeTabBar(0);
-        bgGraphic.destroyBorder();
-        pmSplit.restorePmBox();
-        Widgets.revalidateChildren(universe);
-        bgGraphic.revertBackground();
-        dialogBoxes.resetDialogPositions();
-        hudAnchors.restore();
-        hudAnchors.consumeLayoutChanged();
+		bgGraphic.resizeTabBar(0);
+		bgGraphic.destroyBorder();
+		pmSplit.restorePmBox();
+		Widgets.revalidateChildren(universe);
+		bgGraphic.revertBackground();
+		dialogBoxes.resetDialogPositions();
+		hudAnchors.restore();
+		hudAnchors.consumeLayoutChanged();
 
-        Widget dodger = client.getWidget(InterfaceID.HpbarHud.HPDODGER);
-        if (dodger != null) dodger.revalidate();
-    }
+		Widget dodger = client.getWidget(InterfaceID.HpbarHud.HPDODGER);
+		if (dodger != null)
+			dodger.revalidate();
+	}
 
-    void restoreBackground() {
-        bgGraphic.revertBackground();
-    }
+	void restoreBackground()
+	{
+		bgGraphic.revertBackground();
+	}
 
-    void toggleHidden() {
-        int tab = client.getVarcIntValue(VarClientID.CHAT_VIEW);
-        client.runScript(RawScripts.CHAT_TAB_CLICKED, 1, tab == RawScripts.COLLAPSED_TAB ? lastOpenTab : tab);
-    }
+	void toggleHidden()
+	{
+		int tab = client.getVarcIntValue(VarClientID.CHAT_VIEW);
+		client.runScript(RawScripts.CHAT_TAB_CLICKED, 1, tab == RawScripts.COLLAPSED_TAB ? lastOpenTab : tab);
+	}
 
-    private void sizeHpBarBand(int slotH) {
-        Widget dodger = client.getWidget(InterfaceID.HpbarHud.HPDODGER);
-        if (dodger == null) return;
-        Widget root = dodger.getParent();
-        if (root == null) return;
+	private void sizeHpBarBand(int slotH)
+	{
+		Widget dodger = client.getWidget(InterfaceID.HpbarHud.HPDODGER);
+		if (dodger == null)
+			return;
+		Widget root = dodger.getParent();
+		if (root == null)
+			return;
 
-        int h = Math.max(0, root.getHeight() - slotH - dodger.getRelativeY());
-        if (dodger.getHeight() != h) Widgets.setHeight(dodger, h);
-    }
+		int h = Math.max(0, root.getHeight() - slotH - dodger.getRelativeY());
+		if (dodger.getHeight() != h)
+			Widgets.setHeight(dodger, h);
+	}
 
-    boolean consumeRelayoutNeeded() {
-        boolean needed = relayoutNeeded;
-        relayoutNeeded = false;
-        return needed;
-    }
+	boolean consumeRelayoutNeeded()
+	{
+		boolean needed = relayoutNeeded;
+		relayoutNeeded = false;
+		return needed;
+	}
 
-    boolean isCollapsed() {
-        return client.getVarcIntValue(VarClientID.CHAT_VIEW) == RawScripts.COLLAPSED_TAB;
-    }
+	boolean isCollapsed()
+	{
+		return client.getVarcIntValue(VarClientID.CHAT_VIEW) == RawScripts.COLLAPSED_TAB;
+	}
 
-    int effectiveHeightChange(boolean dialogOpen) {
-        int configured = swapSize.effectiveHeightChange();
-        return isCollapsed() && !dialogOpen ? Math.min(-ChatGeometry.CHATBOX_SPRITE_H, configured) : configured;
-    }
+	int effectiveHeightChange(boolean dialogOpen)
+	{
+		int configured = swapSize.effectiveHeightChange();
+		return isCollapsed() && !dialogOpen ? Math.min(-ChatGeometry.CHATBOX_SPRITE_H, configured) : configured;
+	}
 }

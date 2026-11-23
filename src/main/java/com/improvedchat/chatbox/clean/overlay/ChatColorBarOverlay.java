@@ -45,13 +45,8 @@ public class ChatColorBarOverlay extends BaseCleanChatOverlay
 	{
 		Widget chatbox = client.getWidget(InterfaceID.Chatbox.SCROLLAREA);
 
-		x = Math.min(
-			Math.max(
-				x + config.colorBarOffset(),
-				chatbox != null ? chatbox.getCanvasLocation().getX() : 0
-			),
-			chatbox != null ? chatbox.getCanvasLocation().getX() + chatbox.getWidth() - 1 : 0
-		);
+		x = Math.min(Math.max(x + config.colorBarOffset(), chatbox != null ? chatbox.getCanvasLocation().getX() : 0),
+				chatbox != null ? chatbox.getCanvasLocation().getX() + chatbox.getWidth() - 1 : 0);
 
 		graphics.setColor(group.getColor(config));
 		graphics.fillRect(x, y, config.colorBarWidth(), 16);

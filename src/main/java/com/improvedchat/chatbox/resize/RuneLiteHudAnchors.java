@@ -54,188 +54,234 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 @Singleton
-public final class RuneLiteHudAnchors {
-    private final Client client;
-    private final ImprovedChatConfig config;
-    private final ConfigManager configManager;
+public final class RuneLiteHudAnchors
+{
+	private final Client client;
+	private final ImprovedChatConfig config;
+	private final ConfigManager configManager;
 
-    private final Map<Integer, Integer> stockReserve = new HashMap<>();
+	private final Map<Integer, Integer> stockReserve = new HashMap<>();
 
-    private boolean applied;
-    private boolean swapped;
-    private int swappedHudId = -1;
-    private boolean layoutChanged;
-    private Widget lastLayoutHud;
-    private int lastLayoutReserve = -1;
+	private boolean applied;
+	private boolean swapped;
+	private int swappedHudId = -1;
+	private boolean layoutChanged;
+	private Widget lastLayoutHud;
+	private int lastLayoutReserve = -1;
 
-    private boolean dragHotkeyHeld;
-    private RuneLiteConfig runeLiteConfig;
+	private boolean dragHotkeyHeld;
+	private RuneLiteConfig runeLiteConfig;
 
-    final HotkeyListener dragHotkeyListener = new HotkeyListener(this::runeLiteDragHotkey) {
-        @Override public void hotkeyPressed() { dragHotkeyHeld = true; }
-        @Override public void hotkeyReleased() { dragHotkeyHeld = false; }
-    };
+	final HotkeyListener dragHotkeyListener = new HotkeyListener(this::runeLiteDragHotkey)
+	{
+		@Override
+		public void hotkeyPressed()
+		{
+			dragHotkeyHeld = true;
+		}
 
-    final BeforeDrawRestore beforeDrawRestore = new BeforeDrawRestore();
+		@Override
+		public void hotkeyReleased()
+		{
+			dragHotkeyHeld = false;
+		}
+	};
 
-    final Overlay indicatorPresent = new HeightSlice(this::presentAnchorHeight, OverlayPosition.DYNAMIC);
-    final Overlay indicatorRestore = new HeightSlice(this::restoreAfterOverlays, OverlayPosition.TOP_LEFT);
+	final BeforeDrawRestore beforeDrawRestore = new BeforeDrawRestore();
 
-    @Inject
-    RuneLiteHudAnchors(Client client, ImprovedChatConfig config, ConfigManager configManager) {
-        this.client = client;
-        this.config = config;
-        this.configManager = configManager;
-    }
+	final Overlay indicatorPresent = new HeightSlice(this::presentAnchorHeight, OverlayPosition.DYNAMIC);
+	final Overlay indicatorRestore = new HeightSlice(this::restoreAfterOverlays, OverlayPosition.TOP_LEFT);
 
-    private Keybind runeLiteDragHotkey() {
-        if (runeLiteConfig == null) runeLiteConfig = configManager.getConfig(RuneLiteConfig.class);
-        return runeLiteConfig.dragHotkey();
-    }
+	@Inject
+	RuneLiteHudAnchors(Client client, ImprovedChatConfig config, ConfigManager configManager)
+	{
+		this.client = client;
+		this.config = config;
+		this.configManager = configManager;
+	}
 
-    void sync(int chatHeightDelta) {
+	private Keybind runeLiteDragHotkey()
+	{
+		if (runeLiteConfig == null)
+			runeLiteConfig = configManager.getConfig(RuneLiteConfig.class);
+		return runeLiteConfig.dragHotkey();
+	}
 
-        if (!config.growInterfaces() && !(chatHeightDelta > 0 && !config.revertForModals().ungrows())) {
-            if (applied) restore();
-            return;
-        }
+	void sync(int chatHeightDelta)
+	{
 
-        int delta = config.growInterfaces() ? chatHeightDelta : Math.max(0, chatHeightDelta);
+		if (!config.growInterfaces() && !(chatHeightDelta > 0 && !config.revertForModals().ungrows()))
+		{
+			if (applied)
+				restore();
+			return;
+		}
 
-        int id = activeFrontId();
-        Widget hud = client.getWidget(id);
-        if (hud == null) return;
+		int delta = config.growInterfaces() ? chatHeightDelta : Math.max(0, chatHeightDelta);
 
-        int base = stockReserve.computeIfAbsent(id, k -> hud.getOriginalHeight());
-        int target = Math.max(0, base + delta);
+		int id = activeFrontId();
+		Widget hud = client.getWidget(id);
+		if (hud == null)
+			return;
 
-        if (hud != lastLayoutHud || target != lastLayoutReserve) {
-            lastLayoutHud = hud;
-            lastLayoutReserve = target;
-            layoutChanged = true;
-        }
-        if (hud.getOriginalHeight() != target) {
-            hud.setOriginalHeight(target);
-            hud.revalidate();
+		int base = stockReserve.computeIfAbsent(id, k -> hud.getOriginalHeight());
+		int target = Math.max(0, base + delta);
 
-            Widgets.revalidateChildren(hud);
-        }
+		if (hud != lastLayoutHud || target != lastLayoutReserve)
+		{
+			lastLayoutHud = hud;
+			lastLayoutReserve = target;
+			layoutChanged = true;
+		}
+		if (hud.getOriginalHeight() != target)
+		{
+			hud.setOriginalHeight(target);
+			hud.revalidate();
 
-        applied = true;
-    }
+			Widgets.revalidateChildren(hud);
+		}
 
-    boolean consumeLayoutChanged() {
-        boolean changed = layoutChanged;
-        layoutChanged = false;
-        return changed;
-    }
+		applied = true;
+	}
 
-    void presentAnchorHeight() {
+	boolean consumeLayoutChanged()
+	{
+		boolean changed = layoutChanged;
+		layoutChanged = false;
+		return changed;
+	}
 
-        int id = activeFrontId();
-        swapped = applied && client.isResized() && presentStockRendered(id);
-        swappedHudId = swapped ? id : -1;
-    }
+	void presentAnchorHeight()
+	{
 
-    void forceStockRendered() {
-        presentStockRendered(activeFrontId());
-    }
+		int id = activeFrontId();
+		swapped = applied && client.isResized() && presentStockRendered(id);
+		swappedHudId = swapped ? id : -1;
+	}
 
-    private boolean presentStockRendered(int id) {
-        Widget hud = client.getWidget(id);
-        if (hud == null) return false;
-        Integer base = stockReserve.get(id);
-        if (base == null || hud.getOriginalHeight() == base) return false;
-        Widget parent = hud.getParent();
-        if (parent == null) return false;
-        int stockRendered = parent.getHeight() - base;
-        if (hud.getHeight() != stockRendered) Widgets.setHeight(hud, stockRendered);
-        return true;
-    }
+	void forceStockRendered()
+	{
+		presentStockRendered(activeFrontId());
+	}
 
-    private void restoreAfterOverlays() {
-        if (!dragHotkeyHeld) restoreLayoutHeight();
-    }
+	private boolean presentStockRendered(int id)
+	{
+		Widget hud = client.getWidget(id);
+		if (hud == null)
+			return false;
+		Integer base = stockReserve.get(id);
+		if (base == null || hud.getOriginalHeight() == base)
+			return false;
+		Widget parent = hud.getParent();
+		if (parent == null)
+			return false;
+		int stockRendered = parent.getHeight() - base;
+		if (hud.getHeight() != stockRendered)
+			Widgets.setHeight(hud, stockRendered);
+		return true;
+	}
 
-    @Subscribe(priority = 100)
-    public void onClientTick(ClientTick event) {
-        restoreLayoutHeight();
-    }
+	private void restoreAfterOverlays()
+	{
+		if (!dragHotkeyHeld)
+			restoreLayoutHeight();
+	}
 
-    @Subscribe(priority = 100)
-    public void onScriptPreFired(ScriptPreFired event) {
-        restoreLayoutHeight();
-    }
+	@Subscribe(priority = 100)
+	public void onClientTick(ClientTick event)
+	{
+		restoreLayoutHeight();
+	}
 
-    @Subscribe(priority = 100)
-    public void onBeforeRender(BeforeRender event) {
-        restoreLayoutHeight();
-    }
+	@Subscribe(priority = 100)
+	public void onScriptPreFired(ScriptPreFired event)
+	{
+		restoreLayoutHeight();
+	}
 
-    private void restoreLayoutHeight() {
-        if (!swapped) return;
-        int id = swappedHudId;
-        swapped = false;
-        swappedHudId = -1;
-        Widget hud = id < 0 ? null : client.getWidget(id);
-        if (hud != null) hud.revalidate();
-    }
+	@Subscribe(priority = 100)
+	public void onBeforeRender(BeforeRender event)
+	{
+		restoreLayoutHeight();
+	}
 
-    void restore() {
-        applied = false;
-        lastLayoutHud = null;
-        lastLayoutReserve = -1;
-        swapped = false;
-        swappedHudId = -1;
-        restore(InterfaceID.ToplevelPreEoc.HUD_CONTAINER_FRONT);
-        restore(InterfaceID.ToplevelOsrsStretch.HUD_CONTAINER_FRONT);
-    }
+	private void restoreLayoutHeight()
+	{
+		if (!swapped)
+			return;
+		int id = swappedHudId;
+		swapped = false;
+		swappedHudId = -1;
+		Widget hud = id < 0 ? null : client.getWidget(id);
+		if (hud != null)
+			hud.revalidate();
+	}
 
-    private void restore(int id) {
-        Integer base = stockReserve.get(id);
-        if (base == null) return;
-        Widget w = client.getWidget(id);
-        if (w != null && w.getOriginalHeight() != base) {
-            w.setOriginalHeight(base);
-            w.revalidate();
-            Widgets.revalidateChildren(w);
-            layoutChanged = true;
-        }
-    }
+	void restore()
+	{
+		applied = false;
+		lastLayoutHud = null;
+		lastLayoutReserve = -1;
+		swapped = false;
+		swappedHudId = -1;
+		restore(InterfaceID.ToplevelPreEoc.HUD_CONTAINER_FRONT);
+		restore(InterfaceID.ToplevelOsrsStretch.HUD_CONTAINER_FRONT);
+	}
 
-    private int activeFrontId() {
+	private void restore(int id)
+	{
+		Integer base = stockReserve.get(id);
+		if (base == null)
+			return;
+		Widget w = client.getWidget(id);
+		if (w != null && w.getOriginalHeight() != base)
+		{
+			w.setOriginalHeight(base);
+			w.revalidate();
+			Widgets.revalidateChildren(w);
+			layoutChanged = true;
+		}
+	}
 
-        return frontIdForTopLevel(client.getTopLevelInterfaceId());
-    }
+	private int activeFrontId()
+	{
 
-    static int frontIdForTopLevel(int topLevelId) {
-        return topLevelId == InterfaceID.TOPLEVEL_PRE_EOC
-            ? InterfaceID.ToplevelPreEoc.HUD_CONTAINER_FRONT
-            : InterfaceID.ToplevelOsrsStretch.HUD_CONTAINER_FRONT;
-    }
+		return frontIdForTopLevel(client.getTopLevelInterfaceId());
+	}
 
-    final class BeforeDrawRestore {
+	static int frontIdForTopLevel(int topLevelId)
+	{
+		return topLevelId == InterfaceID.TOPLEVEL_PRE_EOC ? InterfaceID.ToplevelPreEoc.HUD_CONTAINER_FRONT
+				: InterfaceID.ToplevelOsrsStretch.HUD_CONTAINER_FRONT;
+	}
 
-        @Subscribe(priority = -1)
-        void onBeforeRender(BeforeRender event) {
-            restoreLayoutHeight();
-        }
-    }
+	final class BeforeDrawRestore
+	{
 
-    private static final class HeightSlice extends Overlay {
-        private final Runnable slice;
+		@Subscribe(priority = -1)
+		void onBeforeRender(BeforeRender event)
+		{
+			restoreLayoutHeight();
+		}
+	}
 
-        HeightSlice(Runnable slice, OverlayPosition position) {
-            this.slice = slice;
-            setLayer(OverlayLayer.ABOVE_WIDGETS);
-            setPosition(position);
-            setPriority(PRIORITY_LOW);
-        }
+	private static final class HeightSlice extends Overlay
+	{
+		private final Runnable slice;
 
-        @Override
-        public Dimension render(Graphics2D graphics) {
-            slice.run();
-            return null;
-        }
-    }
+		HeightSlice(Runnable slice, OverlayPosition position)
+		{
+			this.slice = slice;
+			setLayer(OverlayLayer.ABOVE_WIDGETS);
+			setPosition(position);
+			setPriority(PRIORITY_LOW);
+		}
+
+		@Override
+		public Dimension render(Graphics2D graphics)
+		{
+			slice.run();
+			return null;
+		}
+	}
 }

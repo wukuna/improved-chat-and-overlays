@@ -46,142 +46,178 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 @Singleton
-public class TopLevelModals {
+public class TopLevelModals
+{
 
-    @Component private static final int[] MODAL_SLOTS = {
-        InterfaceID.Toplevel.MAINMODAL, InterfaceID.Toplevel.FLOATER,
-        InterfaceID.ToplevelOsrsStretch.MAINMODAL, InterfaceID.ToplevelOsrsStretch.FLOATER,
-        InterfaceID.ToplevelDisplay.MAINMODAL, InterfaceID.ToplevelDisplay.FLOATER,
-        InterfaceID.ToplevelOsm.MAINMODAL, InterfaceID.ToplevelOsm.FLOATER,
-        InterfaceID.ToplevelPreEoc.MAINMODAL, InterfaceID.ToplevelPreEoc.FLOATER,
-        InterfaceID.ToplevelSpectator.MAINMODAL, InterfaceID.ToplevelSpectator.FLOATER,
-    };
+	@Component
+	private static final int[] MODAL_SLOTS = { InterfaceID.Toplevel.MAINMODAL, InterfaceID.Toplevel.FLOATER,
+			InterfaceID.ToplevelOsrsStretch.MAINMODAL, InterfaceID.ToplevelOsrsStretch.FLOATER,
+			InterfaceID.ToplevelDisplay.MAINMODAL, InterfaceID.ToplevelDisplay.FLOATER,
+			InterfaceID.ToplevelOsm.MAINMODAL, InterfaceID.ToplevelOsm.FLOATER, InterfaceID.ToplevelPreEoc.MAINMODAL,
+			InterfaceID.ToplevelPreEoc.FLOATER, InterfaceID.ToplevelSpectator.MAINMODAL,
+			InterfaceID.ToplevelSpectator.FLOATER, };
 
-    @RequiredArgsConstructor
-    private static final class RefitSpec {
-        final int timerScript;
-        final int argCount;
-        final int wipeW, wipeH;
-        final int universe;
-        final int filterArg;
-        Object[] captured;
-    }
+	@RequiredArgsConstructor
+	private static final class RefitSpec
+	{
+		final int timerScript;
+		final int argCount;
+		final int wipeW, wipeH;
+		final int universe;
+		final int filterArg;
+		Object[] captured;
+	}
 
-    private final RefitSpec[] refits = {
+	private final RefitSpec[] refits = {
 
-        new RefitSpec(RawScripts.BANKMAIN_SIZE_CHECK_TIMER, 7, 3, 4, InterfaceID.Bankmain.UNIVERSE, -1),
+			new RefitSpec(RawScripts.BANKMAIN_SIZE_CHECK_TIMER, 7, 3, 4, InterfaceID.Bankmain.UNIVERSE, -1),
 
-        new RefitSpec(RawScripts.SETTINGS_SIZE_CHECK_TIMER, 8, 6, 7, InterfaceID.Settings.UNIVERSE, -1),
+			new RefitSpec(RawScripts.SETTINGS_SIZE_CHECK_TIMER, 8, 6, 7, InterfaceID.Settings.UNIVERSE, -1),
 
-        new RefitSpec(RawScripts.SEED_VAULT_SIZE_CHECK_TIMER, 10, 3, 4, InterfaceID.SeedVault.UNIVERSE, -1),
-    };
+			new RefitSpec(RawScripts.SEED_VAULT_SIZE_CHECK_TIMER, 10, 3, 4, InterfaceID.SeedVault.UNIVERSE, -1), };
 
-    private final Client client;
+	private final Client client;
 
-    @Getter private boolean modalOpen;
+	@Getter
+	private boolean modalOpen;
 
-    @Inject
-    TopLevelModals(Client client) {
-        this.client = client;
-    }
+	@Inject
+	TopLevelModals(Client client)
+	{
+		this.client = client;
+	}
 
-    boolean isTopLevelModalOpen() {
-        return hasOpenModal(client);
-    }
+	boolean isTopLevelModalOpen()
+	{
+		return hasOpenModal(client);
+	}
 
-    public static boolean hasOpenModal(Client client) {
-        GameState state = client.getGameState();
-        if (state != GameState.LOGGED_IN && state != GameState.LOADING) return false;
-        HashTable<WidgetNode> componentTable = client.getComponentTable();
-        if (componentTable == null) return false;
-        for (int slot : MODAL_SLOTS) if (componentTable.get(slot) != null) return true;
-        return false;
-    }
+	public static boolean hasOpenModal(Client client)
+	{
+		GameState state = client.getGameState();
+		if (state != GameState.LOGGED_IN && state != GameState.LOADING)
+			return false;
+		HashTable<WidgetNode> componentTable = client.getComponentTable();
+		if (componentTable == null)
+			return false;
+		for (int slot : MODAL_SLOTS)
+			if (componentTable.get(slot) != null)
+				return true;
+		return false;
+	}
 
-    boolean topLevelModalOpenStateChanged() {
-        boolean open = isTopLevelModalOpen();
-        boolean changed = open != modalOpen;
-        modalOpen = open;
-        return changed;
-    }
+	boolean topLevelModalOpenStateChanged()
+	{
+		boolean open = isTopLevelModalOpen();
+		boolean changed = open != modalOpen;
+		modalOpen = open;
+		return changed;
+	}
 
-    void reset() {
-        modalOpen = isTopLevelModalOpen();
-        for (RefitSpec spec : refits) spec.captured = null;
-    }
+	void reset()
+	{
+		modalOpen = isTopLevelModalOpen();
+		for (RefitSpec spec : refits)
+			spec.captured = null;
+	}
 
-    void relayout() {
+	void relayout()
+	{
 
-        if (isCollectionLogOpen()) return;
-        int controlId = -1, layoutEnum = -1;
-        switch (client.getTopLevelInterfaceId()) {
-            case InterfaceID.TOPLEVEL:
-                controlId = InterfaceID.Toplevel.CONTROL;
-                layoutEnum = RawScripts.LAYOUT_ENUM_FIXED;
-                break;
-            case InterfaceID.TOPLEVEL_OSRS_STRETCH:
-                controlId = InterfaceID.ToplevelOsrsStretch.CONTROL;
-                layoutEnum = RawScripts.LAYOUT_ENUM_OSRS_STRETCH;
-                break;
-            case InterfaceID.TOPLEVEL_PRE_EOC:
-                controlId = InterfaceID.ToplevelPreEoc.CONTROL;
-                layoutEnum = RawScripts.LAYOUT_ENUM_PRE_EOC;
-                break;
-            default:
+		if (isCollectionLogOpen())
+			return;
+		int controlId = -1, layoutEnum = -1;
+		switch (client.getTopLevelInterfaceId())
+		{
+			case InterfaceID.TOPLEVEL:
+				controlId = InterfaceID.Toplevel.CONTROL;
+				layoutEnum = RawScripts.LAYOUT_ENUM_FIXED;
+				break;
+			case InterfaceID.TOPLEVEL_OSRS_STRETCH:
+				controlId = InterfaceID.ToplevelOsrsStretch.CONTROL;
+				layoutEnum = RawScripts.LAYOUT_ENUM_OSRS_STRETCH;
+				break;
+			case InterfaceID.TOPLEVEL_PRE_EOC:
+				controlId = InterfaceID.ToplevelPreEoc.CONTROL;
+				layoutEnum = RawScripts.LAYOUT_ENUM_PRE_EOC;
+				break;
+			default:
 
-                break;
-        }
+				break;
+		}
 
-        if (controlId >= 0) {
-            client.runScript(RawScripts.TOPLEVEL_ONRESIZE, controlId, layoutEnum);
-        }
-        realignMounted();
+		if (controlId >= 0)
+		{
+			client.runScript(RawScripts.TOPLEVEL_ONRESIZE, controlId, layoutEnum);
+		}
+		realignMounted();
 
-        for (RefitSpec spec : refits) if (spec.captured != null && client.getWidget(spec.universe) != null) client.runScript(spec.captured);
-    }
+		for (RefitSpec spec : refits)
+			if (spec.captured != null && client.getWidget(spec.universe) != null)
+				client.runScript(spec.captured);
+	}
 
-    boolean isCollectionLogOpen() {
-        HashTable<WidgetNode> table = client.getComponentTable();
-        if (table == null) return false;
-        for (int slot : MODAL_SLOTS) {
-            WidgetNode node = table.get(slot);
-            if (node != null && node.getId() == InterfaceID.COLLECTION) return true;
-        }
-        return false;
-    }
+	boolean isCollectionLogOpen()
+	{
+		HashTable<WidgetNode> table = client.getComponentTable();
+		if (table == null)
+			return false;
+		for (int slot : MODAL_SLOTS)
+		{
+			WidgetNode node = table.get(slot);
+			if (node != null && node.getId() == InterfaceID.COLLECTION)
+				return true;
+		}
+		return false;
+	}
 
-    void cacheRefit(int scriptId, ScriptEvent event) {
-        if (event == null) return;
-        for (RefitSpec spec : refits) {
-            if (spec.timerScript != scriptId) continue;
-            Object[] args = event.getArguments();
-            if (args == null || args.length != spec.argCount) return;
+	void cacheRefit(int scriptId, ScriptEvent event)
+	{
+		if (event == null)
+			return;
+		for (RefitSpec spec : refits)
+		{
+			if (spec.timerScript != scriptId)
+				continue;
+			Object[] args = event.getArguments();
+			if (args == null || args.length != spec.argCount)
+				return;
 
-            if (spec.filterArg >= 0 && (!(args[spec.filterArg] instanceof Integer) || (Integer) args[spec.filterArg] != spec.universe)) return;
-            spec.captured = args.clone();
-            spec.captured[spec.wipeW] = -1;
-            spec.captured[spec.wipeH] = -1;
-            return;
-        }
-    }
+			if (spec.filterArg >= 0
+					&& (!(args[spec.filterArg] instanceof Integer) || (Integer) args[spec.filterArg] != spec.universe))
+				return;
+			spec.captured = args.clone();
+			spec.captured[spec.wipeW] = -1;
+			spec.captured[spec.wipeH] = -1;
+			return;
+		}
+	}
 
-    private void realignMounted() {
-        HashTable<WidgetNode> componentTable = client.getComponentTable();
-        for (int slotId : MODAL_SLOTS) {
-            WidgetNode mounted = componentTable.get(slotId);
-            if (mounted == null) continue;
-            Widget slot = client.getWidget(slotId);
-            if (slot == null) continue;
-            slot.revalidate();
-            Widget root = Widgets.mountedRoot(client, mounted.getId());
-            if (root == null) continue;
+	private void realignMounted()
+	{
+		HashTable<WidgetNode> componentTable = client.getComponentTable();
+		for (int slotId : MODAL_SLOTS)
+		{
+			WidgetNode mounted = componentTable.get(slotId);
+			if (mounted == null)
+				continue;
+			Widget slot = client.getWidget(slotId);
+			if (slot == null)
+				continue;
+			slot.revalidate();
+			Widget root = Widgets.mountedRoot(client, mounted.getId());
+			if (root == null)
+				continue;
 
-            int w = root.getWidthMode() == WidgetSizeMode.MINUS ? slot.getWidth() - root.getOriginalWidth() : root.getWidth();
-            int h = root.getHeightMode() == WidgetSizeMode.MINUS ? slot.getHeight() - root.getOriginalHeight() : root.getHeight();
-            if (w == root.getWidth() && h == root.getHeight()) continue;
-            Widgets.setWidth(root, w);
-            Widgets.setHeight(root, h);
-            Widgets.revalidateChildren(root);
-        }
-    }
+			int w = root.getWidthMode() == WidgetSizeMode.MINUS ? slot.getWidth() - root.getOriginalWidth()
+					: root.getWidth();
+			int h = root.getHeightMode() == WidgetSizeMode.MINUS ? slot.getHeight() - root.getOriginalHeight()
+					: root.getHeight();
+			if (w == root.getWidth() && h == root.getHeight())
+				continue;
+			Widgets.setWidth(root, w);
+			Widgets.setHeight(root, h);
+			Widgets.revalidateChildren(root);
+		}
+	}
 }

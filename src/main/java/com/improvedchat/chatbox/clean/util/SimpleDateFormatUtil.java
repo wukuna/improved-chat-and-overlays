@@ -35,20 +35,9 @@ public class SimpleDateFormatUtil
 
 	static boolean isFormatChar(char c)
 	{
-		return c == 'y' || c == 'Y' ||
-			c == 'M' ||
-			c == 'w' || c == 'W' ||
-			c == 'd' || c == 'D' ||
-			c == 'F' ||
-			c == 'E' ||
-			c == 'u' ||
-			c == 'a' ||
-			c == 'H' || c == 'h' ||
-			c == 'K' || c == 'k' ||
-			c == 'm' ||
-			c == 's' || c == 'S' ||
-			c == 'z' || c == 'Z' ||
-			c == 'X';
+		return c == 'y' || c == 'Y' || c == 'M' || c == 'w' || c == 'W' || c == 'd' || c == 'D' || c == 'F' || c == 'E'
+				|| c == 'u' || c == 'a' || c == 'H' || c == 'h' || c == 'K' || c == 'k' || c == 'm' || c == 's'
+				|| c == 'S' || c == 'z' || c == 'Z' || c == 'X';
 	}
 
 	static String formatTokenToRegex(char token, int count)

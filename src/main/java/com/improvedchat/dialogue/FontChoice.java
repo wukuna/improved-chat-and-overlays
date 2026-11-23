@@ -26,11 +26,8 @@ package com.improvedchat.dialogue;
 
 public enum FontChoice
 {
-	SANS_SERIF("SansSerif", "Sans Serif"),
-	SERIF("Serif", "Serif"),
-	MONOSPACED("Monospaced", "Monospaced"),
-	DIALOG("Dialog", "Dialog"),
-	DIALOG_INPUT("DialogInput", "Dialog Input");
+	SANS_SERIF("SansSerif", "Sans Serif"), SERIF("Serif", "Serif"), MONOSPACED("Monospaced", "Monospaced"),
+	DIALOG("Dialog", "Dialog"), DIALOG_INPUT("DialogInput", "Dialog Input");
 
 	private final String javaName;
 	private final String displayName;

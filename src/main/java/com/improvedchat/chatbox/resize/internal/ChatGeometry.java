@@ -29,11 +29,14 @@
 
 package com.improvedchat.chatbox.resize.internal;
 
-public final class ChatGeometry {
-    private ChatGeometry() {}
+public final class ChatGeometry
+{
+	private ChatGeometry()
+	{
+	}
 
-    public static final int CHATBOX_SPRITE_W = 519;
-    public static final int CHATBOX_SPRITE_H = 142;
-    public static final int CHATBOX_SLOT_H = 165;
-    public static final int FIXED_CHAT_Y = 338;
+	public static final int CHATBOX_SPRITE_W = 519;
+	public static final int CHATBOX_SPRITE_H = 142;
+	public static final int CHATBOX_SLOT_H = 165;
+	public static final int FIXED_CHAT_Y = 338;
 }

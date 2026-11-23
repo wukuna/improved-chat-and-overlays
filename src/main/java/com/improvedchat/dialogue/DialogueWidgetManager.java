@@ -47,16 +47,16 @@ public class DialogueWidgetManager
 
 	static final int OPTION_CAMOUFLAGE_COLOR = 0xD6CCAF;
 
-	private static final int NPC_CHILD_NAME     = 4;
-	private static final int NPC_CHILD_TEXT     = 6;
+	private static final int NPC_CHILD_NAME = 4;
+	private static final int NPC_CHILD_TEXT = 6;
 	private static final int NPC_CHILD_CONTINUE = 5;
 
-	private static final int PLAYER_CHILD_NAME     = 4;
-	private static final int PLAYER_CHILD_TEXT     = 6;
+	private static final int PLAYER_CHILD_NAME = 4;
+	private static final int PLAYER_CHILD_TEXT = 6;
 	private static final int PLAYER_CHILD_CONTINUE = 5;
 
-	private static final int SPRITE_CHILD_TEXT         = 2;
-	static final int          SPRITE_CONTINUE_DYN_INDEX = 2;
+	private static final int SPRITE_CHILD_TEXT = 2;
+	static final int SPRITE_CONTINUE_DYN_INDEX = 2;
 
 	private static final Pattern TAG_STRIP = Pattern.compile("<[^>]*>");
 
@@ -70,22 +70,22 @@ public class DialogueWidgetManager
 
 	private final Map<Widget, Integer> savedColors = new HashMap<>();
 
-	private List<TextSegment> cachedNpcBody     = Collections.emptyList();
-	private String            cachedNpcName     = "";
-	private String            cachedNpcContinue = "";
+	private List<TextSegment> cachedNpcBody = Collections.emptyList();
+	private String cachedNpcName = "";
+	private String cachedNpcContinue = "";
 
-	private List<TextSegment> cachedPlayerBody     = Collections.emptyList();
-	private String            cachedPlayerName     = "";
-	private String            cachedPlayerContinue = "";
+	private List<TextSegment> cachedPlayerBody = Collections.emptyList();
+	private String cachedPlayerName = "";
+	private String cachedPlayerContinue = "";
 
-	private List<TextSegment> cachedSpriteBody     = Collections.emptyList();
-	private String            cachedSpriteContinue = "";
+	private List<TextSegment> cachedSpriteBody = Collections.emptyList();
+	private String cachedSpriteContinue = "";
 
-	private List<String> cachedOptionTexts   = Collections.emptyList();
-	private Widget[]     cachedOptionWidgets = new Widget[0];
-	private String       cachedOptionTitle   = "";
+	private List<String> cachedOptionTexts = Collections.emptyList();
+	private Widget[] cachedOptionWidgets = new Widget[0];
+	private String cachedOptionTitle = "";
 
-	private Widget       cachedOptionTitleWidget = null;
+	private Widget cachedOptionTitleWidget = null;
 
 	private DialogueType lastSeenType = null;
 
@@ -170,8 +170,8 @@ public class DialogueWidgetManager
 
 	private DialogueState buildNpcState()
 	{
-		Widget nameWidget     = client.getWidget(InterfaceID.DIALOG_NPC, NPC_CHILD_NAME);
-		Widget textWidget     = client.getWidget(InterfaceID.DIALOG_NPC, NPC_CHILD_TEXT);
+		Widget nameWidget = client.getWidget(InterfaceID.DIALOG_NPC, NPC_CHILD_NAME);
+		Widget textWidget = client.getWidget(InterfaceID.DIALOG_NPC, NPC_CHILD_TEXT);
 		Widget continueWidget = client.getWidget(InterfaceID.DIALOG_NPC, NPC_CHILD_CONTINUE);
 
 		if (textWidget == null)
@@ -204,23 +204,14 @@ public class DialogueWidgetManager
 			return null;
 		}
 
-		return new DialogueState(
-			DialogueType.NPC_DIALOGUE,
-			cachedNpcName,
-			cachedNpcBody,
-			null,
-			textWidget,
-			nameWidget,
-			continueWidget,
-			null,
-			cachedNpcContinue
-		);
+		return new DialogueState(DialogueType.NPC_DIALOGUE, cachedNpcName, cachedNpcBody, null, textWidget, nameWidget,
+				continueWidget, null, cachedNpcContinue);
 	}
 
 	private DialogueState buildPlayerState()
 	{
-		Widget nameWidget     = client.getWidget(InterfaceID.DIALOG_PLAYER, PLAYER_CHILD_NAME);
-		Widget textWidget     = client.getWidget(InterfaceID.DIALOG_PLAYER, PLAYER_CHILD_TEXT);
+		Widget nameWidget = client.getWidget(InterfaceID.DIALOG_PLAYER, PLAYER_CHILD_NAME);
+		Widget textWidget = client.getWidget(InterfaceID.DIALOG_PLAYER, PLAYER_CHILD_TEXT);
 		Widget continueWidget = client.getWidget(InterfaceID.DIALOG_PLAYER, PLAYER_CHILD_CONTINUE);
 
 		if (textWidget == null)
@@ -253,17 +244,8 @@ public class DialogueWidgetManager
 			return null;
 		}
 
-		return new DialogueState(
-			DialogueType.PLAYER_DIALOGUE,
-			cachedPlayerName,
-			cachedPlayerBody,
-			null,
-			textWidget,
-			nameWidget,
-			continueWidget,
-			null,
-			cachedPlayerContinue
-		);
+		return new DialogueState(DialogueType.PLAYER_DIALOGUE, cachedPlayerName, cachedPlayerBody, null, textWidget,
+				nameWidget, continueWidget, null, cachedPlayerContinue);
 	}
 
 	private DialogueState buildOptionState()
@@ -290,7 +272,7 @@ public class DialogueWidgetManager
 		}
 		camouflageWidget(titleWidget);
 
-		List<String> freshTexts  = new ArrayList<>();
+		List<String> freshTexts = new ArrayList<>();
 		List<Widget> liveWidgets = new ArrayList<>();
 
 		for (int i = 1; i < dynChildren.length; i++)
@@ -315,7 +297,7 @@ public class DialogueWidgetManager
 		if (!freshTexts.isEmpty())
 		{
 
-			cachedOptionTexts   = freshTexts;
+			cachedOptionTexts = freshTexts;
 			cachedOptionWidgets = liveWidgets.toArray(new Widget[0]);
 		}
 		else if (!liveWidgets.isEmpty())
@@ -329,23 +311,14 @@ public class DialogueWidgetManager
 			return null;
 		}
 
-		return new DialogueState(
-			DialogueType.OPTION_DIALOGUE,
-			cachedOptionTitle,
-			null,
-			cachedOptionTexts,
-			container,
-			cachedOptionTitleWidget,
-			null,
-			cachedOptionWidgets,
-			""
-		);
+		return new DialogueState(DialogueType.OPTION_DIALOGUE, cachedOptionTitle, null, cachedOptionTexts, container,
+				cachedOptionTitleWidget, null, cachedOptionWidgets, "");
 	}
 
 	private DialogueState buildSpriteState()
 	{
 		Widget spriteRoot = client.getWidget(InterfaceID.DIALOG_SPRITE, 0);
-		Widget textWidget  = client.getWidget(InterfaceID.DIALOG_SPRITE, SPRITE_CHILD_TEXT);
+		Widget textWidget = client.getWidget(InterfaceID.DIALOG_SPRITE, SPRITE_CHILD_TEXT);
 
 		Widget continueWidget = null;
 		if (spriteRoot != null)
@@ -385,17 +358,8 @@ public class DialogueWidgetManager
 			return null;
 		}
 
-		return new DialogueState(
-			DialogueType.SPRITE_DIALOGUE,
-			null,
-			cachedSpriteBody,
-			null,
-			textWidget,
-			null,
-			continueWidget,
-			null,
-			cachedSpriteContinue
-		);
+		return new DialogueState(DialogueType.SPRITE_DIALOGUE, null, cachedSpriteBody, null, textWidget, null,
+				continueWidget, null, cachedSpriteContinue);
 	}
 
 	private void clearCacheFor(DialogueType type)
@@ -407,23 +371,23 @@ public class DialogueWidgetManager
 		switch (type)
 		{
 			case NPC_DIALOGUE:
-				cachedNpcBody     = Collections.emptyList();
-				cachedNpcName     = "";
+				cachedNpcBody = Collections.emptyList();
+				cachedNpcName = "";
 				cachedNpcContinue = "";
 				break;
 			case PLAYER_DIALOGUE:
-				cachedPlayerBody     = Collections.emptyList();
-				cachedPlayerName     = "";
+				cachedPlayerBody = Collections.emptyList();
+				cachedPlayerName = "";
 				cachedPlayerContinue = "";
 				break;
 			case OPTION_DIALOGUE:
-				cachedOptionTexts       = Collections.emptyList();
-				cachedOptionWidgets     = new Widget[0];
-				cachedOptionTitle       = "";
+				cachedOptionTexts = Collections.emptyList();
+				cachedOptionWidgets = new Widget[0];
+				cachedOptionTitle = "";
 				cachedOptionTitleWidget = null;
 				break;
 			case SPRITE_DIALOGUE:
-				cachedSpriteBody     = Collections.emptyList();
+				cachedSpriteBody = Collections.emptyList();
 				cachedSpriteContinue = "";
 				break;
 			default:
@@ -473,10 +437,7 @@ public class DialogueWidgetManager
 		{
 			return "";
 		}
-		return TAG_STRIP.matcher(text)
-			.replaceAll("")
-			.replace("<br>", " ")
-			.trim();
+		return TAG_STRIP.matcher(text).replaceAll("").replace("<br>", " ").trim();
 	}
 
 	public List<TextSegment> parseSegments(String raw, Color defaultColor)
@@ -487,12 +448,8 @@ public class DialogueWidgetManager
 			return segments;
 		}
 
-		String text = raw
-			.replace("<br>", " ")
-			.replace("<lt>", "<")
-			.replace("<gt>", ">")
-			.replaceAll("\\s{2,}", " ")
-			.trim();
+		String text = raw.replace("<br>", " ").replace("<lt>", "<").replace("<gt>", ">").replaceAll("\\s{2,}", " ")
+				.trim();
 
 		Color currentColor = defaultColor;
 		int pos = 0;

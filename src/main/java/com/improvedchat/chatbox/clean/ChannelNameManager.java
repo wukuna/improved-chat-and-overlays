@@ -86,7 +86,8 @@ public class ChannelNameManager
 	{
 		if (client.getGameState() == GameState.LOGGED_IN)
 		{
-			clientThread.invokeLater(() -> {
+			clientThread.invokeLater(() ->
+			{
 				updateFriendsChatName();
 
 				ClanChannel clanChannel = client.getClanChannel(ClanID.CLAN);

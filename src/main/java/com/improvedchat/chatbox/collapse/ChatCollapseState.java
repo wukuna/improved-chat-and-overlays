@@ -29,4 +29,7 @@
 
 package com.improvedchat.chatbox.collapse;
 
-public enum ChatCollapseState { UNKNOWN, COLLAPSED, EXPANDED }
+public enum ChatCollapseState
+{
+	UNKNOWN, COLLAPSED, EXPANDED
+}

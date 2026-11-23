@@ -83,28 +83,19 @@ public class ChatWidgetEditor
 	private boolean anyChatCleanupEnabled()
 	{
 		return config.removeWelcome()
-			|| config.indentationMode() != com.improvedchat.chatbox.clean.data.IndentMode.MESSAGE
-			|| config.hideScrollbar()
-			|| config.hideSpecs()
-			|| config.isFixedWidthTimestampEnabled()
-			|| config.isColorBarEnabled()
-			|| config.removeClanInstruction()
-			|| config.removeClanName()
-			|| config.removeClanRank()
-			|| config.removeGuestClanInstruction()
-			|| config.removeGuestClanReconnecting()
-			|| config.removeGuestClanName()
-			|| config.removeGroupIronInstruction()
-			|| config.removeGroupIronName()
-			|| config.removeGroupIronFromClan()
-			|| config.removeFriendsChatStartup()
-			|| config.removeFriendsChatName()
-			|| config.removeFriendsAttempting()
-			|| config.removeFriendsNowTalking()
-			|| !ImprovedChatConfig.DEFAULT_CUSTOM_CHANNEL_NAME.equals(config.getShortClanName())
-			|| !ImprovedChatConfig.DEFAULT_CUSTOM_CHANNEL_NAME.equals(config.getShortGuestClanName())
-			|| !ImprovedChatConfig.DEFAULT_CUSTOM_CHANNEL_NAME.equals(config.getShortGroupIronName())
-			|| !ImprovedChatConfig.DEFAULT_CUSTOM_CHANNEL_NAME.equals(config.getShortFriendsName());
+				|| config.indentationMode() != com.improvedchat.chatbox.clean.data.IndentMode.MESSAGE
+				|| config.hideScrollbar() || config.hideSpecs() || config.isFixedWidthTimestampEnabled()
+				|| config.isColorBarEnabled() || config.removeClanInstruction() || config.removeClanName()
+				|| config.removeClanRank() || config.removeGuestClanInstruction()
+				|| config.removeGuestClanReconnecting() || config.removeGuestClanName()
+				|| config.removeGroupIronInstruction() || config.removeGroupIronName()
+				|| config.removeGroupIronFromClan() || config.removeFriendsChatStartup()
+				|| config.removeFriendsChatName() || config.removeFriendsAttempting()
+				|| config.removeFriendsNowTalking()
+				|| !ImprovedChatConfig.DEFAULT_CUSTOM_CHANNEL_NAME.equals(config.getShortClanName())
+				|| !ImprovedChatConfig.DEFAULT_CUSTOM_CHANNEL_NAME.equals(config.getShortGuestClanName())
+				|| !ImprovedChatConfig.DEFAULT_CUSTOM_CHANNEL_NAME.equals(config.getShortGroupIronName())
+				|| !ImprovedChatConfig.DEFAULT_CUSTOM_CHANNEL_NAME.equals(config.getShortFriendsName());
 	}
 
 	private int lastScrollDiff = -1;
@@ -134,7 +125,8 @@ public class ChatWidgetEditor
 			return;
 		}
 
-		if (event.getScriptId() >= SCRIPT_SCROLLBAR_MIN && event.getScriptId() <= SCRIPT_SCROLLBAR_MAX && event.getScriptEvent() != null)
+		if (event.getScriptId() >= SCRIPT_SCROLLBAR_MIN && event.getScriptId() <= SCRIPT_SCROLLBAR_MAX
+				&& event.getScriptEvent() != null)
 		{
 			Object[] args = event.getScriptEvent().getArguments();
 			chatboxScrolled = args.length >= 2 && (int) args[1] == InterfaceID.Chatbox.CHATSCROLLBAR;
@@ -154,7 +146,8 @@ public class ChatWidgetEditor
 		{
 			checkReplacements();
 		}
-		else if (event.getScriptId() >= SCRIPT_SCROLLBAR_MIN && event.getScriptId() <= SCRIPT_SCROLLBAR_MAX && chatboxScrolled)
+		else if (event.getScriptId() >= SCRIPT_SCROLLBAR_MIN && event.getScriptId() <= SCRIPT_SCROLLBAR_MAX
+				&& chatboxScrolled)
 		{
 			chatboxScrolled = false;
 
@@ -186,113 +179,108 @@ public class ChatWidgetEditor
 			Widget[] chatWidgets = chatbox.getDynamicChildren().clone();
 			Widget[] clickboxWidgets = chatbox.getStaticChildren().clone();
 
-			chatWidgetGroups = Stream.iterate(
-					0,
-					i -> i < chatWidgets.length,
-					i -> i + 4
-				)
-				.map(i -> {
-					int rankWidgetIndex = i + 3;
-					int messageWidgetIndex = i + 1;
-					int nameWidgetIndex = i;
+			chatWidgetGroups = Stream.iterate(0, i -> i < chatWidgets.length, i -> i + 4).map(i ->
+			{
+				int rankWidgetIndex = i + 3;
+				int messageWidgetIndex = i + 1;
+				int nameWidgetIndex = i;
 
-					Widget channelWidget = chatWidgets[i + 2];
-					if (channelWidget.getText().isEmpty())
+				Widget channelWidget = chatWidgets[i + 2];
+				if (channelWidget.getText().isEmpty())
+				{
+
+					if (!chatWidgets[i].getText().isEmpty())
 					{
 
-						if (!chatWidgets[i].getText().isEmpty())
+						Widget messageWidget = chatWidgets[i + 1];
+
+						if (messageWidget.getText().isEmpty()
+								|| Text.removeTags(messageWidget.getText()).equals(CLAN_INSTRUCTION_MESSAGE))
 						{
 
-							Widget messageWidget = chatWidgets[i + 1];
+							messageWidgetIndex = i;
 
-							if (messageWidget.getText().isEmpty() || Text.removeTags(messageWidget.getText()).equals(CLAN_INSTRUCTION_MESSAGE))
-							{
-
-								messageWidgetIndex = i;
-
-								nameWidgetIndex = i + 1;
-							}
-							else
-							{
-
-								channelWidget = chatWidgets[i];
-
-								nameWidgetIndex = i + 2;
-							}
-						}
-						else if (chatWidgets[messageWidgetIndex].getText().isEmpty())
-						{
-							return null;
+							nameWidgetIndex = i + 1;
 						}
 						else
 						{
 
+							channelWidget = chatWidgets[i];
+
+							nameWidgetIndex = i + 2;
 						}
 					}
-
-					return new ChatWidgetGroup(channelWidget, chatWidgets[rankWidgetIndex], chatWidgets[nameWidgetIndex], chatWidgets[messageWidgetIndex], clickboxWidgets[i / 4]);
-				})
-				.filter(Objects::nonNull)
-				.peek(group -> {
-					if (!group.getChannelText().isEmpty())
+					else if (chatWidgets[messageWidgetIndex].getText().isEmpty())
 					{
-						Pair<ChatChannel, String> match = ChatChannel.findChannelMatch(group.getChannelText(), channelNameManager);
-						if (match != null)
+						return null;
+					}
+					else
+					{
+
+					}
+				}
+
+				return new ChatWidgetGroup(channelWidget, chatWidgets[rankWidgetIndex], chatWidgets[nameWidgetIndex],
+						chatWidgets[messageWidgetIndex], clickboxWidgets[i / 4]);
+			}).filter(Objects::nonNull).peek(group ->
+			{
+				if (!group.getChannelText().isEmpty())
+				{
+					Pair<ChatChannel, String> match = ChatChannel.findChannelMatch(group.getChannelText(),
+							channelNameManager);
+					if (match != null)
+					{
+						ChatChannel channel = match.getLeft();
+						String matchedChannelName = match.getRight();
+						String widgetChannelText = sanitizeName(group.getChannelText());
+						String shortName = channel.getShortName(channelNameManager, matchedChannelName);
+
+						group.setChannelType(channel);
+
+						if (channel.isChannelNameRemovalEnabled(config))
 						{
-							ChatChannel channel = match.getLeft();
-							String matchedChannelName = match.getRight();
-							String widgetChannelText = sanitizeName(group.getChannelText());
-							String shortName = channel.getShortName(channelNameManager, matchedChannelName);
+							group.removeFromChannel(matchedChannelName, client);
 
-							group.setChannelType(channel);
+							matchedChannelName = wrapWithBrackets(matchedChannelName);
+						}
+						else if (!shortName.isBlank() && !channel.isShortNameDefault(channelNameManager))
+						{
+							String updatedChannelText = group.replaceChannelName(matchedChannelName, shortName, client);
 
-							if (channel.isChannelNameRemovalEnabled(config))
-							{
-								group.removeFromChannel(matchedChannelName, client);
+							matchedChannelName = sanitizeName(shortName);
+							widgetChannelText = sanitizeName(updatedChannelText);
+						}
+						else
+						{
+							matchedChannelName = wrapWithBrackets(matchedChannelName);
+						}
 
-								matchedChannelName = wrapWithBrackets(matchedChannelName);
-							}
-							else if (!shortName.isBlank() && !channel.isShortNameDefault(channelNameManager))
-							{
-								String updatedChannelText = group.replaceChannelName(matchedChannelName, shortName, client);
+						if (channel.isRemoveRankEnabled(config))
+						{
+							group.removeRank();
+						}
 
-								matchedChannelName = sanitizeName(shortName);
-								widgetChannelText = sanitizeName(updatedChannelText);
-							}
-							else
-							{
-								matchedChannelName = wrapWithBrackets(matchedChannelName);
-							}
-
-							if (channel.isRemoveRankEnabled(config))
-							{
-								group.removeRank();
-							}
-
-							if (channel != ChatChannel.FRIENDS_CHAT)
-							{
-								group.calculateChannelIndent(config, matchedChannelName, widgetChannelText,
+						if (channel != ChatChannel.FRIENDS_CHAT)
+						{
+							group.calculateChannelIndent(config, matchedChannelName, widgetChannelText,
 									plugin.getTimestampTemplateWidth(), plugin.isFixedWidthTimestampEnabled(), client);
-							}
 						}
 					}
+				}
 
-					if (plugin.isFixedWidthTimestampEnabled())
-					{
-						group.extractTimestamp(plugin.getTimestampTemplate(), plugin.getTimestampTemplateWidth(), client);
-					}
+				if (plugin.isFixedWidthTimestampEnabled())
+				{
+					group.extractTimestamp(plugin.getTimestampTemplate(), plugin.getTimestampTemplateWidth(), client);
+				}
 
-					group.applyIndent();
+				group.applyIndent();
 
-					group.calculateHeight(client);
-				})
-				.collect(Collectors.toList());
+				group.calculateHeight(client);
+			}).collect(Collectors.toList());
 
 			Collections.reverse(chatWidgetGroups);
 
-			int totalHeight = chatWidgetGroups.stream()
-				.map(ChatWidgetGroup::getHeight)
-				.reduce(0, Integer::sum);
+			int totalHeight = chatWidgetGroups.stream().map(ChatWidgetGroup::getHeight).reduce(0, Integer::sum);
 
 			int y = totalHeight >= chatbox.getHeight() ? 0 : chatbox.getHeight() - totalHeight - 2;
 
@@ -414,7 +402,8 @@ public class ChatWidgetEditor
 		Widget scrollbarElementBottom = scrollBarContainer.getChild(3);
 		if (scrollbarElementBottom != null)
 		{
-			scrollbarElementBottom.setPos(0, scrollBar.getOriginalY() + scrollBar.getHeight() - 5, ABSOLUTE_CENTER, ABSOLUTE_TOP);
+			scrollbarElementBottom.setPos(0, scrollBar.getOriginalY() + scrollBar.getHeight() - 5, ABSOLUTE_CENTER,
+					ABSOLUTE_TOP);
 			scrollbarElementBottom.revalidate();
 		}
 	}

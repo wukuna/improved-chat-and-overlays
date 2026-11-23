@@ -11,59 +11,74 @@ import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.ui.overlay.OverlayManager;
 
 @Singleton
-public final class DialogueFontsModule {
-    @Inject private ImprovedChatConfig config;
-    @Inject private ClientThread clientThread;
-    @Inject private EventBus eventBus;
-    @Inject private OverlayManager overlayManager;
-    @Inject private DialogueFontsOverlay overlay;
-    @Inject private DialogueWidgetManager widgetManager;
+public final class DialogueFontsModule
+{
+	@Inject
+	private ImprovedChatConfig config;
+	@Inject
+	private ClientThread clientThread;
+	@Inject
+	private EventBus eventBus;
+	@Inject
+	private OverlayManager overlayManager;
+	@Inject
+	private DialogueFontsOverlay overlay;
+	@Inject
+	private DialogueWidgetManager widgetManager;
 
-    private boolean started;
+	private boolean started;
 
-    public synchronized void startUp() {
-        if (started || !config.enableDialogueFonts()) {
-            return;
-        }
-        started = true;
-        overlayManager.add(overlay);
-        eventBus.register(this);
-    }
+	public synchronized void startUp()
+	{
+		if (started || !config.enableDialogueFonts())
+		{
+			return;
+		}
+		started = true;
+		overlayManager.add(overlay);
+		eventBus.register(this);
+	}
 
-    public synchronized void shutDown() {
-        if (!started) {
-            return;
-        }
-        started = false;
-        eventBus.unregister(this);
-        overlayManager.remove(overlay);
-        widgetManager.restoreAll();
-        overlay.setState(null);
-    }
+	public synchronized void shutDown()
+	{
+		if (!started)
+		{
+			return;
+		}
+		started = false;
+		eventBus.unregister(this);
+		overlayManager.remove(overlay);
+		widgetManager.restoreAll();
+		overlay.setState(null);
+	}
 
-    @Subscribe
-    public void onClientTick(ClientTick event) {
-        if (!started) {
-            return;
-        }
-        overlay.setState(widgetManager.getCurrentDialogue());
-    }
+	@Subscribe
+	public void onClientTick(ClientTick event)
+	{
+		if (!started)
+		{
+			return;
+		}
+		overlay.setState(widgetManager.getCurrentDialogue());
+	}
 
-    @Subscribe
-    public void onConfigChanged(ConfigChanged event) {
-        if (!started || !ImprovedChatConfig.GROUP.equals(event.getGroup())) {
-            return;
-        }
+	@Subscribe
+	public void onConfigChanged(ConfigChanged event)
+	{
+		if (!started || !ImprovedChatConfig.GROUP.equals(event.getGroup()))
+		{
+			return;
+		}
 
-        String key = event.getKey();
-        if ("replaceNpc".equals(key)
-            || "replacePlayer".equals(key)
-            || "replaceOptions".equals(key)
-            || "replaceSprite".equals(key)) {
-            clientThread.invoke(() -> {
-                widgetManager.restoreAll();
-                overlay.setState(null);
-            });
-        }
-    }
+		String key = event.getKey();
+		if ("replaceNpc".equals(key) || "replacePlayer".equals(key) || "replaceOptions".equals(key)
+				|| "replaceSprite".equals(key))
+		{
+			clientThread.invoke(() ->
+			{
+				widgetManager.restoreAll();
+				overlay.setState(null);
+			});
+		}
+	}
 }

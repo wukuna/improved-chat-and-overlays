@@ -35,47 +35,72 @@ import net.runelite.api.widgets.Widget;
 import net.runelite.api.widgets.WidgetUtil;
 import java.awt.Rectangle;
 
-public final class Widgets {
-    private Widgets() {}
+public final class Widgets
+{
+	private Widgets()
+	{
+	}
 
-    public static Widget chatSlot(Client client) {
-        Widget universe = client.getWidget(InterfaceID.Chatbox.UNIVERSE);
-        return universe == null ? null : universe.getParent();
-    }
+	public static Widget chatSlot(Client client)
+	{
+		Widget universe = client.getWidget(InterfaceID.Chatbox.UNIVERSE);
+		return universe == null ? null : universe.getParent();
+	}
 
-    public static Widget mountedRoot(Client client, int group) {
-        Widget root = client.getWidget(group, 0);
-        if (root == null) return null;
-        for (Widget up = root.getParent(); up != null && WidgetUtil.componentToInterface(up.getId()) == group; up = up.getParent()) root = up;
-        return root;
-    }
+	public static Widget mountedRoot(Client client, int group)
+	{
+		Widget root = client.getWidget(group, 0);
+		if (root == null)
+			return null;
+		for (Widget up = root.getParent(); up != null
+				&& WidgetUtil.componentToInterface(up.getId()) == group; up = up.getParent())
+			root = up;
+		return root;
+	}
 
-    public static Rectangle liveBounds(Widget widget) {
-        int x = widget.getRelativeX();
-        int y = widget.getRelativeY();
+	public static Rectangle liveBounds(Widget widget)
+	{
+		int x = widget.getRelativeX();
+		int y = widget.getRelativeY();
 
-        for (Widget up = widget.getParent(); up != null; up = up.getParent()) {
-            x += up.getRelativeX();
-            y += up.getRelativeY();
-        }
-        return new Rectangle(x, y, widget.getWidth(), widget.getHeight());
-    }
+		for (Widget up = widget.getParent(); up != null; up = up.getParent())
+		{
+			x += up.getRelativeX();
+			y += up.getRelativeY();
+		}
+		return new Rectangle(x, y, widget.getWidth(), widget.getHeight());
+	}
 
-    public static void revalidateChildren(Widget widget) {
-        revalidateAll(widget.getStaticChildren());
-        revalidateAll(widget.getDynamicChildren());
-    }
+	public static void revalidateChildren(Widget widget)
+	{
+		revalidateAll(widget.getStaticChildren());
+		revalidateAll(widget.getDynamicChildren());
+	}
 
-    static void revalidateAll(Widget[] children) {
-        if (children == null) return;
-        for (Widget child : children) {
-            if (child == null) continue;
-            child.revalidate();
-            if (child.getId() == InterfaceID.Chatbox.SCROLLAREA) continue;
-            revalidateChildren(child);
-        }
-    }
+	static void revalidateAll(Widget[] children)
+	{
+		if (children == null)
+			return;
+		for (Widget child : children)
+		{
+			if (child == null)
+				continue;
+			child.revalidate();
+			if (child.getId() == InterfaceID.Chatbox.SCROLLAREA)
+				continue;
+			revalidateChildren(child);
+		}
+	}
 
-    @SuppressWarnings("deprecation") public static void setWidth(Widget widget, int width) { widget.setWidth(width); }
-    @SuppressWarnings("deprecation") public static void setHeight(Widget widget, int height) { widget.setHeight(height); }
+	@SuppressWarnings("deprecation")
+	public static void setWidth(Widget widget, int width)
+	{
+		widget.setWidth(width);
+	}
+
+	@SuppressWarnings("deprecation")
+	public static void setHeight(Widget widget, int height)
+	{
+		widget.setHeight(height);
+	}
 }

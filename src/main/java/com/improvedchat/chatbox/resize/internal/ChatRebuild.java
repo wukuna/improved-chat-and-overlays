@@ -33,12 +33,17 @@ import net.runelite.api.Client;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.VarClientID;
 
-public final class ChatRebuild {
-    private ChatRebuild() {}
+public final class ChatRebuild
+{
+	private ChatRebuild()
+	{
+	}
 
-    public static void now(Client client, int rebuildScript) {
-        if (client.getWidget(InterfaceID.Chatbox.SCROLLAREA) == null) return;
-        client.setVarcIntValue(VarClientID.CHAT_LASTREBUILD, client.getGameCycle() - 1);
-        client.runScript(rebuildScript);
-    }
+	public static void now(Client client, int rebuildScript)
+	{
+		if (client.getWidget(InterfaceID.Chatbox.SCROLLAREA) == null)
+			return;
+		client.setVarcIntValue(VarClientID.CHAT_LASTREBUILD, client.getGameCycle() - 1);
+		client.runScript(rebuildScript);
+	}
 }

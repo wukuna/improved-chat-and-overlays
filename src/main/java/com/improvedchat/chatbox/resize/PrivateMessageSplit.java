@@ -41,56 +41,73 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 @Singleton
-public class PrivateMessageSplit {
-    private final Client client;
-    private final ImprovedChatConfig config;
+public class PrivateMessageSplit
+{
+	private final Client client;
+	private final ImprovedChatConfig config;
 
-    private boolean pmBoxResized;
+	private boolean pmBoxResized;
 
-    @Inject
-    PrivateMessageSplit(Client client, ImprovedChatConfig config) {
-        this.client = client;
-        this.config = config;
-    }
+	@Inject
+	PrivateMessageSplit(Client client, ImprovedChatConfig config)
+	{
+		this.client = client;
+		this.config = config;
+	}
 
-    void resizePmBox(int slotW) {
-        if (!config.rewrapPrivateChat()) {
-            restorePmBox();
-        } else {
-            pmBoxResized = true;
-            setPmBoxWidth(slotW);
-        }
-    }
+	void resizePmBox(int slotW)
+	{
+		if (!config.rewrapPrivateChat())
+		{
+			restorePmBox();
+		}
+		else
+		{
+			pmBoxResized = true;
+			setPmBoxWidth(slotW);
+		}
+	}
 
-    void restorePmBox() {
-        if (!pmBoxResized) return;
+	void restorePmBox()
+	{
+		if (!pmBoxResized)
+			return;
 
-        pmBoxResized = false;
-        setPmBoxWidth(ChatGeometry.CHATBOX_SPRITE_W);
-    }
+		pmBoxResized = false;
+		setPmBoxWidth(ChatGeometry.CHATBOX_SPRITE_W);
+	}
 
-    void setPmBoxHeight(int height) {
-        Widget pmChat = client.getWidget(InterfaceID.PmChat.CONTAINER);
-        if (pmChat == null) return;
-        if (pmChat.getHeight() == height) return;
+	void setPmBoxHeight(int height)
+	{
+		Widget pmChat = client.getWidget(InterfaceID.PmChat.CONTAINER);
+		if (pmChat == null)
+			return;
+		if (pmChat.getHeight() == height)
+			return;
 
-        Widgets.setHeight(pmChat, height);
-        Widgets.revalidateChildren(pmChat);
-    }
+		Widgets.setHeight(pmChat, height);
+		Widgets.revalidateChildren(pmChat);
+	}
 
-    private void setPmBoxWidth(int slotW) {
-        Widget pmChat = client.getWidget(InterfaceID.PmChat.CONTAINER);
-        if (pmChat == null) return;
-        Widget pmContainer = pmChat.getParent();
-        if (pmContainer == null) return;
+	private void setPmBoxWidth(int slotW)
+	{
+		Widget pmChat = client.getWidget(InterfaceID.PmChat.CONTAINER);
+		if (pmChat == null)
+			return;
+		Widget pmContainer = pmChat.getParent();
+		if (pmContainer == null)
+			return;
 
-        if (pmContainer.getWidthMode() != WidgetSizeMode.ABSOLUTE) return;
+		if (pmContainer.getWidthMode() != WidgetSizeMode.ABSOLUTE)
+			return;
 
-        if (pmContainer.getOriginalWidth() != slotW) {
-            pmContainer.setOriginalWidth(slotW);
-            pmContainer.revalidate();
-        }
+		if (pmContainer.getOriginalWidth() != slotW)
+		{
+			pmContainer.setOriginalWidth(slotW);
+			pmContainer.revalidate();
+		}
 
-        if (pmChat.getWidth() != slotW) Widgets.setWidth(pmChat, slotW);
-    }
+		if (pmChat.getWidth() != slotW)
+			Widgets.setWidth(pmChat, slotW);
+	}
 }

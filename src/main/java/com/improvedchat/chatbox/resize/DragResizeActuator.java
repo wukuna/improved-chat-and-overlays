@@ -47,182 +47,245 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 @Singleton
-public final class DragResizeActuator extends MouseAdapter {
-    static final int BORDER_GRAB = 6;
-    static final int RIGHT_BAND_SHIFT = 1;
+public final class DragResizeActuator extends MouseAdapter
+{
+	static final int BORDER_GRAB = 6;
+	static final int RIGHT_BAND_SHIFT = 1;
 
-    private final ImprovedChatConfig config;
-    private final ConfigManager configManager;
-    private final SecondarySize swapSize;
+	private final ImprovedChatConfig config;
+	private final ConfigManager configManager;
+	private final SecondarySize swapSize;
 
-    @Getter private final KeyListener keyListener;
+	@Getter
+	private final KeyListener keyListener;
 
-    @Getter private volatile Point pointer;
-    private volatile Rectangle bounds;
-    private volatile int maxWidthChange, maxHeightChange;
-    private volatile int canvasH;
-    private volatile boolean modifierHeld;
+	@Getter
+	private volatile Point pointer;
+	private volatile Rectangle bounds;
+	private volatile int maxWidthChange, maxHeightChange;
+	private volatile int canvasH;
+	private volatile boolean modifierHeld;
 
-    @Getter @Setter private Dimension lastDragSize;
-    @Getter private volatile boolean dragging;
-    @Getter private volatile boolean fixedMode;
+	@Getter
+	@Setter
+	private Dimension lastDragSize;
+	@Getter
+	private volatile boolean dragging;
+	@Getter
+	private volatile boolean fixedMode;
 
-    private volatile boolean dragTop, dragRight;
-    private boolean dragFixed;
-    private boolean dragSwap;
-    private int startX, startY, startExtraW, startExtraH;
+	private volatile boolean dragTop, dragRight;
+	private boolean dragFixed;
+	private boolean dragSwap;
+	private int startX, startY, startExtraW, startExtraH;
 
-    @Inject
-    public DragResizeActuator(ImprovedChatConfig config, ConfigManager configManager, SecondarySize swapSize) {
-        this.config = config;
-        this.configManager = configManager;
-        this.swapSize = swapSize;
-        this.keyListener = new HotkeyListener(config::dragModifier) {
-            @Override public void hotkeyPressed() { modifierHeld = true; }
-            @Override public void hotkeyReleased() { modifierHeld = false; }
-            @Override public void focusLost() { super.focusLost(); dragging = false; }
-        };
-    }
+	@Inject
+	public DragResizeActuator(ImprovedChatConfig config, ConfigManager configManager, SecondarySize swapSize)
+	{
+		this.config = config;
+		this.configManager = configManager;
+		this.swapSize = swapSize;
+		this.keyListener = new HotkeyListener(config::dragModifier)
+		{
+			@Override
+			public void hotkeyPressed()
+			{
+				modifierHeld = true;
+			}
 
-    public void update(Rectangle bounds, boolean fixedMode, int canvasW, int canvasH) {
-        this.bounds = bounds;
-        this.fixedMode = fixedMode;
-        this.maxWidthChange = SizeClamps.maxWidthChange(canvasW);
-        this.maxHeightChange = SizeClamps.maxHeightChange(fixedMode, canvasH);
-        this.canvasH = canvasH;
-    }
+			@Override
+			public void hotkeyReleased()
+			{
+				modifierHeld = false;
+			}
 
-    public void reset() {
-        bounds = null;
-        pointer = null;
-        modifierHeld = false;
-        dragging = false;
-    }
+			@Override
+			public void focusLost()
+			{
+				super.focusLost();
+				dragging = false;
+			}
+		};
+	}
 
-    @Override
-    public MouseEvent mousePressed(MouseEvent e) {
-        if (dragging || !modifierActive()) return e;
+	public void update(Rectangle bounds, boolean fixedMode, int canvasW, int canvasH)
+	{
+		this.bounds = bounds;
+		this.fixedMode = fixedMode;
+		this.maxWidthChange = SizeClamps.maxWidthChange(canvasW);
+		this.maxHeightChange = SizeClamps.maxHeightChange(fixedMode, canvasH);
+		this.canvasH = canvasH;
+	}
 
-        Rectangle b = bounds;
-        if (b == null) return e;
+	public void reset()
+	{
+		bounds = null;
+		pointer = null;
+		modifierHeld = false;
+		dragging = false;
+	}
 
-        boolean top = nearTop(b, e);
-        boolean right = !fixedMode && nearRight(b, e);
-        if (!top && !right) return e;
+	@Override
+	public MouseEvent mousePressed(MouseEvent e)
+	{
+		if (dragging || !modifierActive())
+			return e;
 
-        dragging = true;
-        dragTop = top;
-        dragRight = right;
-        dragFixed = fixedMode;
-        dragSwap = swapSize.isActive();
-        startX = e.getX();
-        startY = e.getY();
+		Rectangle b = bounds;
+		if (b == null)
+			return e;
 
-        startExtraW = swapSize.effectiveWidthChange();
-        startExtraH = dragFixed ? swapSize.effectiveFixedHeightChange() : swapSize.effectiveHeightChange();
+		boolean top = nearTop(b, e);
+		boolean right = !fixedMode && nearRight(b, e);
+		if (!top && !right)
+			return e;
 
-        e.consume();
-        return e;
-    }
+		dragging = true;
+		dragTop = top;
+		dragRight = right;
+		dragFixed = fixedMode;
+		dragSwap = swapSize.isActive();
+		startX = e.getX();
+		startY = e.getY();
 
-    @Override
-    public MouseEvent mouseDragged(MouseEvent e) {
-        pointer = e.getPoint();
-        if (!dragging) return e;
-        applyDrag(e);
-        e.consume();
-        return e;
-    }
+		startExtraW = swapSize.effectiveWidthChange();
+		startExtraH = dragFixed ? swapSize.effectiveFixedHeightChange() : swapSize.effectiveHeightChange();
 
-    @Override
-    public MouseEvent mouseReleased(MouseEvent e) {
-        if (!dragging) return e;
-        applyDrag(e);
-        dragging = false;
-        e.consume();
-        return e;
-    }
+		e.consume();
+		return e;
+	}
 
-    @Override
-    public MouseEvent mouseMoved(MouseEvent e) {
-        pointer = e.getPoint();
-        return e;
-    }
+	@Override
+	public MouseEvent mouseDragged(MouseEvent e)
+	{
+		pointer = e.getPoint();
+		if (!dragging)
+			return e;
+		applyDrag(e);
+		e.consume();
+		return e;
+	}
 
-    @Override
-    public MouseEvent mouseExited(MouseEvent e) {
-        pointer = null;
-        return e;
-    }
+	@Override
+	public MouseEvent mouseReleased(MouseEvent e)
+	{
+		if (!dragging)
+			return e;
+		applyDrag(e);
+		dragging = false;
+		e.consume();
+		return e;
+	}
 
-    private void applyDrag(MouseEvent e) {
-        if (dragRight) updateConfig(draggedWidthKey(), clamp(startExtraW + (e.getX() - startX), SizeClamps.MIN_WIDTH_CHANGE, maxWidthChange));
-        if (dragTop) updateConfig(draggedHeightKey(), clamp(startExtraH + (startY - e.getY()), SizeClamps.MIN_HEIGHT_CHANGE, maxHeightChange));
-    }
+	@Override
+	public MouseEvent mouseMoved(MouseEvent e)
+	{
+		pointer = e.getPoint();
+		return e;
+	}
 
-    private static int clamp(int value, int min, int max) {
-        return Math.max(min, Math.min(max, value));
-    }
+	@Override
+	public MouseEvent mouseExited(MouseEvent e)
+	{
+		pointer = null;
+		return e;
+	}
 
-    private String draggedWidthKey() {
-        return dragSwap ? ImprovedChatConfig.SWAP_WIDTH_CHANGE : ImprovedChatConfig.WIDTH_CHANGE;
-    }
+	private void applyDrag(MouseEvent e)
+	{
+		if (dragRight)
+			updateConfig(draggedWidthKey(),
+					clamp(startExtraW + (e.getX() - startX), SizeClamps.MIN_WIDTH_CHANGE, maxWidthChange));
+		if (dragTop)
+			updateConfig(draggedHeightKey(),
+					clamp(startExtraH + (startY - e.getY()), SizeClamps.MIN_HEIGHT_CHANGE, maxHeightChange));
+	}
 
-    private String draggedHeightKey() {
-        if (dragSwap) return ImprovedChatConfig.SWAP_HEIGHT_CHANGE;
-        return dragFixed ? ImprovedChatConfig.FIXED_HEIGHT_CHANGE : ImprovedChatConfig.HEIGHT_CHANGE;
-    }
+	private static int clamp(int value, int min, int max)
+	{
+		return Math.max(min, Math.min(max, value));
+	}
 
-    private void updateConfig(String key, int value) {
-        Integer current = configManager.getConfiguration(ImprovedChatConfig.GROUP, key, Integer.class);
-        if (current == null || current != value) configManager.setConfiguration(ImprovedChatConfig.GROUP, key, value);
-    }
+	private String draggedWidthKey()
+	{
+		return dragSwap ? ImprovedChatConfig.SWAP_WIDTH_CHANGE : ImprovedChatConfig.WIDTH_CHANGE;
+	}
 
-    private boolean nearTop(Rectangle b, MouseEvent e) {
-        int y = bandY(b, BORDER_GRAB, canvasH);
-        return e.getY() >= y && e.getY() <= y + BORDER_GRAB && e.getX() >= b.x - BORDER_GRAB && e.getX() <= b.x + b.width - RIGHT_BAND_SHIFT;
-    }
+	private String draggedHeightKey()
+	{
+		if (dragSwap)
+			return ImprovedChatConfig.SWAP_HEIGHT_CHANGE;
+		return dragFixed ? ImprovedChatConfig.FIXED_HEIGHT_CHANGE : ImprovedChatConfig.HEIGHT_CHANGE;
+	}
 
-    private static boolean nearRight(Rectangle b, MouseEvent e) {
-        int outerX = b.x + b.width - RIGHT_BAND_SHIFT;
-        return e.getX() >= outerX - BORDER_GRAB && e.getX() <= outerX && e.getY() >= b.y && e.getY() <= b.y + b.height + BORDER_GRAB;
-    }
+	private void updateConfig(String key, int value)
+	{
+		Integer current = configManager.getConfiguration(ImprovedChatConfig.GROUP, key, Integer.class);
+		if (current == null || current != value)
+			configManager.setConfiguration(ImprovedChatConfig.GROUP, key, value);
+	}
 
-    private boolean modifierActive() {
-        return modifierHeld && !Keybind.NOT_SET.equals(config.dragModifier());
-    }
+	private boolean nearTop(Rectangle b, MouseEvent e)
+	{
+		int y = bandY(b, BORDER_GRAB, canvasH);
+		return e.getY() >= y && e.getY() <= y + BORDER_GRAB && e.getX() >= b.x - BORDER_GRAB
+				&& e.getX() <= b.x + b.width - RIGHT_BAND_SHIFT;
+	}
 
-    boolean isHighlightActive() {
-        return dragging || modifierActive();
-    }
+	private static boolean nearRight(Rectangle b, MouseEvent e)
+	{
+		int outerX = b.x + b.width - RIGHT_BAND_SHIFT;
+		return e.getX() >= outerX - BORDER_GRAB && e.getX() <= outerX && e.getY() >= b.y
+				&& e.getY() <= b.y + b.height + BORDER_GRAB;
+	}
 
-    boolean isDraggingTop() {
-        return dragging && dragTop;
-    }
+	private boolean modifierActive()
+	{
+		return modifierHeld && !Keybind.NOT_SET.equals(config.dragModifier());
+	}
 
-    boolean isDraggingRight() {
-        return dragging && dragRight;
-    }
+	boolean isHighlightActive()
+	{
+		return dragging || modifierActive();
+	}
 
-    static Rectangle rightBand(Rectangle b, int grab) {
-        return new Rectangle(b.x + b.width - grab - RIGHT_BAND_SHIFT, b.y, grab + 1, b.height + grab);
-    }
+	boolean isDraggingTop()
+	{
+		return dragging && dragTop;
+	}
 
-    static Rectangle topBand(Rectangle b, int grab, int canvasH) {
-        return new Rectangle(b.x - grab, bandY(b, grab, canvasH), b.width + grab + 1 - RIGHT_BAND_SHIFT, grab);
-    }
+	boolean isDraggingRight()
+	{
+		return dragging && dragRight;
+	}
 
-    static int bandY(Rectangle b, int grab, int canvasH) {
-        return Math.min(b.y, canvasH - grab);
-    }
+	static Rectangle rightBand(Rectangle b, int grab)
+	{
+		return new Rectangle(b.x + b.width - grab - RIGHT_BAND_SHIFT, b.y, grab + 1, b.height + grab);
+	}
 
-    boolean isSizeReadoutActive() {
-        if (dragging) return true;
-        if (!modifierActive()) return false;
-        Rectangle b = bounds;
-        Point p = pointer;
-        if (b == null || p == null) return false;
-        if (topBand(b, BORDER_GRAB, canvasH).contains(p)) return true;
-        return !fixedMode && rightBand(b, BORDER_GRAB).contains(p);
-    }
+	static Rectangle topBand(Rectangle b, int grab, int canvasH)
+	{
+		return new Rectangle(b.x - grab, bandY(b, grab, canvasH), b.width + grab + 1 - RIGHT_BAND_SHIFT, grab);
+	}
+
+	static int bandY(Rectangle b, int grab, int canvasH)
+	{
+		return Math.min(b.y, canvasH - grab);
+	}
+
+	boolean isSizeReadoutActive()
+	{
+		if (dragging)
+			return true;
+		if (!modifierActive())
+			return false;
+		Rectangle b = bounds;
+		Point p = pointer;
+		if (b == null || p == null)
+			return false;
+		if (topBand(b, BORDER_GRAB, canvasH).contains(p))
+			return true;
+		return !fixedMode && rightBand(b, BORDER_GRAB).contains(p);
+	}
 }

@@ -37,35 +37,42 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 @Singleton
-public final class RuneLiteChatInput {
-    private final ChatboxPanelManager panels;
+public final class RuneLiteChatInput
+{
+	private final ChatboxPanelManager panels;
 
-    private ChatboxInput lastInput;
-    private int lastWidth;
+	private ChatboxInput lastInput;
+	private int lastWidth;
 
-    @Inject
-    RuneLiteChatInput(ChatboxPanelManager panels) {
-        this.panels = panels;
-    }
+	@Inject
+	RuneLiteChatInput(ChatboxPanelManager panels)
+	{
+		this.panels = panels;
+	}
 
-    void refit() {
-        ChatboxInput input = panels.getCurrentInput();
-        if (!(input instanceof ChatboxTextInput)) {
-            lastInput = null;
-            return;
-        }
+	void refit()
+	{
+		ChatboxInput input = panels.getCurrentInput();
+		if (!(input instanceof ChatboxTextInput))
+		{
+			lastInput = null;
+			return;
+		}
 
-        ChatboxTextInput text = (ChatboxTextInput) input;
-        if (!text.isBuilt()) return;
+		ChatboxTextInput text = (ChatboxTextInput) input;
+		if (!text.isBuilt())
+			return;
 
-        Widget container = panels.getContainerWidget();
-        if (container == null) return;
+		Widget container = panels.getContainerWidget();
+		if (container == null)
+			return;
 
-        int width = container.getWidth();
-        boolean moved = input == lastInput && width != lastWidth;
-        lastInput = input;
-        lastWidth = width;
+		int width = container.getWidth();
+		boolean moved = input == lastInput && width != lastWidth;
+		lastInput = input;
+		lastWidth = width;
 
-        if (moved) text.cursorAt(text.getCursorStart(), text.getCursorEnd());
-    }
+		if (moved)
+			text.cursorAt(text.getCursorStart(), text.getCursorEnd());
+	}
 }

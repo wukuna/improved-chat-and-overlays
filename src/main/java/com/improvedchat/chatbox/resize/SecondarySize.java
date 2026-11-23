@@ -37,28 +37,46 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 @Singleton
-public class SecondarySize {
-    private final ImprovedChatConfig config;
+public class SecondarySize
+{
+	private final ImprovedChatConfig config;
 
-    @Getter private volatile boolean active;
+	@Getter
+	private volatile boolean active;
 
-    @Inject
-    SecondarySize(ImprovedChatConfig config) {
-        this.config = config;
-    }
+	@Inject
+	SecondarySize(ImprovedChatConfig config)
+	{
+		this.config = config;
+	}
 
-    boolean setActive(boolean value) {
-        if (value && config.secondaryKeybind().equals(Keybind.NOT_SET)) return false;
-        if (active == value) return false;
-        active = value;
-        return true;
-    }
+	boolean setActive(boolean value)
+	{
+		if (value && config.secondaryKeybind().equals(Keybind.NOT_SET))
+			return false;
+		if (active == value)
+			return false;
+		active = value;
+		return true;
+	}
 
-    void reset() {
-        active = false;
-    }
+	void reset()
+	{
+		active = false;
+	}
 
-    int effectiveWidthChange() { return active ? config.secondaryWidthChange() : config.widthChange(); }
-    int effectiveHeightChange() { return active ? config.secondaryHeightChange() : config.heightChange(); }
-    int effectiveFixedHeightChange() { return active ? config.secondaryHeightChange() : config.fixedHeightChange(); }
+	int effectiveWidthChange()
+	{
+		return active ? config.secondaryWidthChange() : config.widthChange();
+	}
+
+	int effectiveHeightChange()
+	{
+		return active ? config.secondaryHeightChange() : config.heightChange();
+	}
+
+	int effectiveFixedHeightChange()
+	{
+		return active ? config.secondaryHeightChange() : config.fixedHeightChange();
+	}
 }

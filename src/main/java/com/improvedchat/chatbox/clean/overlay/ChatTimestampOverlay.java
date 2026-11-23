@@ -149,20 +149,22 @@ public class ChatTimestampOverlay extends BaseCleanChatOverlay
 	private void updateTemplate()
 	{
 		TimestampConfig timestampConfig = timestampConfig();
-		FormatterExtractor.ExtractionResult newTemplate = FormatterExtractor.createFromFormatString(timestampConfig.timestampFormat());
+		FormatterExtractor.ExtractionResult newTemplate = FormatterExtractor
+				.createFromFormatString(timestampConfig.timestampFormat());
 
 		plugin.setTimestampTemplateWidth(0);
 		plugin.setTimestampTemplate(newTemplate);
 
-		if (newTemplate != null) {
+		if (newTemplate != null)
+		{
 			FormatterExtractor.iterateOutputParts(newTemplate, new FormatterExtractor.OutputPartConsumer()
 			{
 				@Override
 				public void consumeSegment(FormatterExtractor.FormatSegment segment)
 				{
 					int reservedChars = segment.endIndex - segment.startIndex;
-					plugin.setTimestampTemplateWidth(plugin.getTimestampTemplateWidth()
-						+ (cellWidth(segment) * reservedChars));
+					plugin.setTimestampTemplateWidth(
+							plugin.getTimestampTemplateWidth() + (cellWidth(segment) * reservedChars));
 				}
 
 				@Override

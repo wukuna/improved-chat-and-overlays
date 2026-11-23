@@ -45,21 +45,19 @@ public class FontRenderer
 	@Inject
 	private ImprovedChatConfig config;
 
-	private Font   cachedFont       = null;
-	private String lastFontKey      = null;
-	private Font   cachedOptionFont = null;
+	private Font cachedFont = null;
+	private String lastFontKey = null;
+	private Font cachedOptionFont = null;
 	private String lastOptionFontKey = null;
 
 	public Font getFont()
 	{
-		String key = config.fontFamily().getJavaName()
-			+ "_" + config.fontSize()
-			+ "_" + config.boldText();
+		String key = config.fontFamily().getJavaName() + "_" + config.fontSize() + "_" + config.boldText();
 
 		if (!key.equals(lastFontKey))
 		{
 			int style = config.boldText() ? Font.BOLD : Font.PLAIN;
-			cachedFont  = new Font(config.fontFamily().getJavaName(), style, config.fontSize());
+			cachedFont = new Font(config.fontFamily().getJavaName(), style, config.fontSize());
 			lastFontKey = key;
 			log.debug("Font rebuilt: {}", key);
 		}
@@ -68,9 +66,8 @@ public class FontRenderer
 
 	public Font getOptionFont()
 	{
-		String key = config.fontFamily().getJavaName()
-			+ "_" + config.dialogueOptionFontSize()
-			+ "_" + config.boldText();
+		String key = config.fontFamily().getJavaName() + "_" + config.dialogueOptionFontSize() + "_"
+				+ config.boldText();
 
 		if (!key.equals(lastOptionFontKey))
 		{
@@ -85,17 +82,13 @@ public class FontRenderer
 	{
 		if (config.antiAlias())
 		{
-			g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
-				RenderingHints.VALUE_TEXT_ANTIALIAS_LCD_HRGB);
-			g.setRenderingHint(RenderingHints.KEY_RENDERING,
-				RenderingHints.VALUE_RENDER_QUALITY);
-			g.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS,
-				RenderingHints.VALUE_FRACTIONALMETRICS_ON);
+			g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_LCD_HRGB);
+			g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+			g.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON);
 		}
 		else
 		{
-			g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
-				RenderingHints.VALUE_TEXT_ANTIALIAS_OFF);
+			g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_OFF);
 		}
 	}
 
@@ -117,10 +110,7 @@ public class FontRenderer
 		return drawCenteredString(g, text, bounds, y, color, getFont());
 	}
 
-	public int drawWrappedText(Graphics2D g,
-	                           List<TextSegment> segments,
-	                           Rectangle bounds,
-	                           int startY)
+	public int drawWrappedText(Graphics2D g, List<TextSegment> segments, Rectangle bounds, int startY)
 	{
 		if (segments == null || segments.isEmpty())
 		{
@@ -131,7 +121,7 @@ public class FontRenderer
 		g.setFont(font);
 		FontMetrics fm = g.getFontMetrics(font);
 
-		int maxWidth  = bounds.width - 8;
+		int maxWidth = bounds.width - 8;
 		int lineHeight = Math.max(1, fm.getHeight() + config.dialogueLineSpacing());
 		int y = startY;
 
@@ -200,9 +190,7 @@ public class FontRenderer
 		return tokens;
 	}
 
-	private static List<List<WordToken>> layoutLines(List<WordToken> tokens,
-	                                                  FontMetrics fm,
-	                                                  int maxWidth)
+	private static List<List<WordToken>> layoutLines(List<WordToken> tokens, FontMetrics fm, int maxWidth)
 	{
 		List<List<WordToken>> lines = new ArrayList<>();
 		List<WordToken> current = new ArrayList<>();
@@ -219,7 +207,7 @@ public class FontRenderer
 				continue;
 			}
 
-			int wordWidth   = fm.stringWidth(tok.word);
+			int wordWidth = fm.stringWidth(tok.word);
 			int widthNeeded = current.isEmpty() ? wordWidth : (spaceWidth + wordWidth);
 
 			if (!current.isEmpty() && currentWidth + widthNeeded > maxWidth)
@@ -227,7 +215,7 @@ public class FontRenderer
 				lines.add(new ArrayList<>(current));
 				current.clear();
 				currentWidth = 0;
-				widthNeeded  = wordWidth;
+				widthNeeded = wordWidth;
 			}
 
 			current.add(tok);
@@ -259,16 +247,15 @@ public class FontRenderer
 
 	private static final class WordToken
 	{
-		final String  word;
-		final Color   color;
+		final String word;
+		final Color color;
 		final boolean newline;
 
 		WordToken(String word, Color color, boolean newline)
 		{
-			this.word    = word;
-			this.color   = color;
+			this.word = word;
+			this.color = color;
 			this.newline = newline;
 		}
 	}
 }
-

@@ -35,23 +35,13 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum ChatTab
 {
-	ALL(0),
-	GAME(1),
-	PUBLIC(2),
-	PRIVATE(3),
-	CHANNEL(4),
-	CLAN(5),
-	TRADE(6),
-	CLOSED(1337);
+	ALL(0), GAME(1), PUBLIC(2), PRIVATE(3), CHANNEL(4), CLAN(5), TRADE(6), CLOSED(1337);
 
 	@Getter
 	private final int value;
 
 	public static ChatTab of(int value)
 	{
-		return Arrays.stream(values())
-			.filter(channel -> channel.getValue() == value)
-			.findFirst()
-			.orElse(ChatTab.ALL);
+		return Arrays.stream(values()).filter(channel -> channel.getValue() == value).findFirst().orElse(ChatTab.ALL);
 	}
 }

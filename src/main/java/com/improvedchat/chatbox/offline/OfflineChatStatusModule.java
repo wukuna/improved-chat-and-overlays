@@ -52,178 +52,180 @@ import net.runelite.client.events.ConfigChanged;
 @Singleton
 public final class OfflineChatStatusModule
 {
-    @Inject private Client client;
-    @Inject private ClientThread clientThread;
-    @Inject private ImprovedChatConfig config;
-    @Inject private EventBus eventBus;
-    @Inject private ClanChatPresentationService clanPresentation;
+	@Inject
+	private Client client;
+	@Inject
+	private ClientThread clientThread;
+	@Inject
+	private ImprovedChatConfig config;
+	@Inject
+	private EventBus eventBus;
+	@Inject
+	private ClanChatPresentationService clanPresentation;
 
-    private final Map<MessageNode, ClanNameState> nameStates = new IdentityHashMap<>();
-    private boolean started;
+	private final Map<MessageNode, ClanNameState> nameStates = new IdentityHashMap<>();
+	private boolean started;
 
-    public synchronized void startUp()
-    {
-        if (started || !config.enableOfflineChatStatus())
-        {
-            return;
-        }
+	public synchronized void startUp()
+	{
+		if (started || !config.enableOfflineChatStatus())
+		{
+			return;
+		}
 
-        started = true;
-        eventBus.register(this);
+		started = true;
+		eventBus.register(this);
 
-        clientThread.invokeLater(() -> clientThread.invokeLater(this::formatAll));
-    }
+		clientThread.invokeLater(() -> clientThread.invokeLater(this::formatAll));
+	}
 
-    public synchronized void shutDown()
-    {
-        if (!started)
-        {
-            return;
-        }
+	public synchronized void shutDown()
+	{
+		if (!started)
+		{
+			return;
+		}
 
-        started = false;
-        eventBus.unregister(this);
-        clientThread.invoke(this::restoreAll);
-    }
+		started = false;
+		eventBus.unregister(this);
+		clientThread.invoke(this::restoreAll);
+	}
 
-    @Subscribe
-    public void onConfigChanged(ConfigChanged event)
-    {
-        if (!ImprovedChatConfig.GROUP.equals(event.getGroup()))
-        {
-            return;
-        }
+	@Subscribe
+	public void onConfigChanged(ConfigChanged event)
+	{
+		if (!ImprovedChatConfig.GROUP.equals(event.getGroup()))
+		{
+			return;
+		}
 
-        if ("enableOfflineIcon".equals(event.getKey())
-            || "enableOfflineColor".equals(event.getKey())
-            || "offlineColor".equals(event.getKey()))
-        {
-            clientThread.invokeLater(this::formatAll);
-        }
-    }
+		if ("enableOfflineIcon".equals(event.getKey()) || "enableOfflineColor".equals(event.getKey())
+				|| "offlineColor".equals(event.getKey()))
+		{
+			clientThread.invokeLater(this::formatAll);
+		}
+	}
 
-    @Subscribe
-    public void onClanMemberJoined(ClanMemberJoined event)
-    {
-        clientThread.invokeLater(this::formatAll);
-    }
+	@Subscribe
+	public void onClanMemberJoined(ClanMemberJoined event)
+	{
+		clientThread.invokeLater(this::formatAll);
+	}
 
-    @Subscribe
-    public void onClanMemberLeft(ClanMemberLeft event)
-    {
-        clientThread.invokeLater(this::formatAll);
-    }
+	@Subscribe
+	public void onClanMemberLeft(ClanMemberLeft event)
+	{
+		clientThread.invokeLater(this::formatAll);
+	}
 
-    @Subscribe
-    public void onGameStateChanged(GameStateChanged event)
-    {
-        if (event.getGameState() == GameState.LOGGED_IN)
-        {
-            clientThread.invokeLater(() -> clientThread.invokeLater(this::formatAll));
-        }
-    }
+	@Subscribe
+	public void onGameStateChanged(GameStateChanged event)
+	{
+		if (event.getGameState() == GameState.LOGGED_IN)
+		{
+			clientThread.invokeLater(() -> clientThread.invokeLater(this::formatAll));
+		}
+	}
 
-    private void formatAll()
-    {
-        if (!started)
-        {
-            return;
-        }
+	private void formatAll()
+	{
+		if (!started)
+		{
+			return;
+		}
 
-        IterableHashTable<MessageNode> messages = client.getMessages();
-        if (messages == null)
-        {
-            return;
-        }
+		IterableHashTable<MessageNode> messages = client.getMessages();
+		if (messages == null)
+		{
+			return;
+		}
 
-        boolean changed = false;
-        Set<MessageNode> liveNodes = Collections.newSetFromMap(new IdentityHashMap<>());
-        for (MessageNode message : messages)
-        {
-            liveNodes.add(message);
-            changed |= format(message);
-        }
+		boolean changed = false;
+		Set<MessageNode> liveNodes = Collections.newSetFromMap(new IdentityHashMap<>());
+		for (MessageNode message : messages)
+		{
+			liveNodes.add(message);
+			changed |= format(message);
+		}
 
-        nameStates.keySet().removeIf(node -> !liveNodes.contains(node));
+		nameStates.keySet().removeIf(node -> !liveNodes.contains(node));
 
-        if (changed)
-        {
-            client.refreshChat();
-        }
-    }
+		if (changed)
+		{
+			client.refreshChat();
+		}
+	}
 
-    private boolean format(MessageNode message)
-    {
-        ChatMessageType type = message.getType();
-        if (type != ChatMessageType.CLAN_CHAT
-            && type != ChatMessageType.CLAN_GUEST_CHAT
-            && type != ChatMessageType.CLAN_GIM_CHAT)
-        {
-            return false;
-        }
+	private boolean format(MessageNode message)
+	{
+		ChatMessageType type = message.getType();
+		if (type != ChatMessageType.CLAN_CHAT && type != ChatMessageType.CLAN_GUEST_CHAT
+				&& type != ChatMessageType.CLAN_GIM_CHAT)
+		{
+			return false;
+		}
 
-        String currentName = message.getName();
-        ClanNameState state = nameStates.get(message);
-        if (state == null || !state.matches(message))
-        {
+		String currentName = message.getName();
+		ClanNameState state = nameStates.get(message);
+		if (state == null || !state.matches(message))
+		{
 
-            state = ClanNameState.capture(message);
-            nameStates.put(message, state);
-        }
+			state = ClanNameState.capture(message);
+			nameStates.put(message, state);
+		}
 
-        String base = state.baseName(currentName);
+		String base = state.baseName(currentName);
 
-        ClanChatPresentationService.Presentation presentation =
-            clanPresentation.resolve(base, type);
+		ClanChatPresentationService.Presentation presentation = clanPresentation.resolve(base, type);
 
-        String result = base;
-        if (presentation.isOffline())
-        {
-            result = offlineName(base, config.enableOfflineIcon(), presentation.getOfflineIconId());
-        }
+		String result = base;
+		if (presentation.isOffline())
+		{
+			result = offlineName(base, config.enableOfflineIcon(), presentation.getOfflineIconId());
+		}
 
-        boolean changed = !result.equals(currentName);
-        if (changed)
-        {
-            message.setName(result);
-        }
-        state.recordApplied(result);
-        return changed;
-    }
+		boolean changed = !result.equals(currentName);
+		if (changed)
+		{
+			message.setName(result);
+		}
+		state.recordApplied(result);
+		return changed;
+	}
 
-    static String offlineName(String base, boolean showIcon, int iconId)
-    {
+	static String offlineName(String base, boolean showIcon, int iconId)
+	{
 
-        String result = "<col=808080>" + base.replaceAll("(?i)</?col(?:=[^>]*)?>", "") + "</col>";
-        return showIcon && iconId >= 0 ? "<img=" + iconId + ">" + result : result;
-    }
+		String result = "<col=808080>" + base.replaceAll("(?i)</?col(?:=[^>]*)?>", "") + "</col>";
+		return showIcon && iconId >= 0 ? "<img=" + iconId + ">" + result : result;
+	}
 
-    private void restoreAll()
-    {
-        boolean changed = false;
-        for (Map.Entry<MessageNode, ClanNameState> entry : nameStates.entrySet())
-        {
-            try
-            {
-                MessageNode node = entry.getKey();
-                ClanNameState state = entry.getValue();
+	private void restoreAll()
+	{
+		boolean changed = false;
+		for (Map.Entry<MessageNode, ClanNameState> entry : nameStates.entrySet())
+		{
+			try
+			{
+				MessageNode node = entry.getKey();
+				ClanNameState state = entry.getValue();
 
-                if (state.shouldRestore(node))
-                {
-                    node.setName(state.getOriginalName());
-                    changed = true;
-                }
-            }
-            catch (Exception ignored)
-            {
+				if (state.shouldRestore(node))
+				{
+					node.setName(state.getOriginalName());
+					changed = true;
+				}
+			}
+			catch (Exception ignored)
+			{
 
-            }
-        }
+			}
+		}
 
-        nameStates.clear();
-        if (changed)
-        {
-            client.refreshChat();
-        }
-    }
+		nameStates.clear();
+		if (changed)
+		{
+			client.refreshChat();
+		}
+	}
 }

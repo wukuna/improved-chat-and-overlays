@@ -2,6 +2,10 @@
 
 Give each conversation its own space. Build independent chat overlays with filters, fonts, colors, backgrounds and alerts. Switch where you type with a floating or attached input dock, and resize, collapse or completely hide the native chatbox.
 
+## Side panel
+
+Use **Overlays, Input, Chatbox and General** for focused controls. Choose an overlay below **Overlays**, then edit **Messages**, **Style**, **Colors** and **Alerts** inline. **Manage overlays** still opens the larger editor. Input dock controls are under **Input**. Overlay backgrounds can follow RuneLite's background color; saved custom colors and images remain available.
+
 ## What you can do
 
 - **Create separate overlays** for your chosen message types, each with its own placement, visibility, style and alerts.
@@ -14,10 +18,10 @@ Give each conversation its own space. Build independent chat overlays with filte
 ## Getting started
 
 1. Install **Improved Chat and Overlays** from RuneLite’s Plugin Hub.
-2. Open **Create** in its side panel and choose a preset or custom overlay.
+2. Open **Create** under **Overlays** in its side panel and choose a preset or custom overlay.
 3. Select the overlay under **Overlays**. Choose message types and visibility in **Messages**, then edit **Style**, **Colors** and **Alerts**.
 4. Use **Preview** while logged in to try its appearance with sample messages.
-5. For chat input buttons, open **Tools → Chat input dock → Show input dock**.
+5. For chat input buttons, open **Input → Chat input dock → Show input dock**.
 
 In each overlay's **Style → Text**, set **Line spacing (px)** to **0** for compact lines or **2** for the default spacing. Each overlay remembers its own choice.
 

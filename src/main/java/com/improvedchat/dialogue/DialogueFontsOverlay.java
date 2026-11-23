@@ -149,10 +149,8 @@ public class DialogueFontsOverlay extends Overlay
 			Rectangle nameBounds = nameWidget.getBounds();
 			if (nameBounds != null && nameBounds.width > 0)
 			{
-				fontRenderer.drawCenteredString(
-					g, state.getNpcName(), nameBounds,
-					centreY(g, nameBounds, fontRenderer.getFont()),
-					NAME_COLOR);
+				fontRenderer.drawCenteredString(g, state.getNpcName(), nameBounds,
+						centreY(g, nameBounds, fontRenderer.getFont()), NAME_COLOR);
 			}
 		}
 
@@ -181,10 +179,8 @@ public class DialogueFontsOverlay extends Overlay
 			Rectangle nameBounds = nameWidget.getBounds();
 			if (nameBounds != null && nameBounds.width > 0)
 			{
-				fontRenderer.drawCenteredString(
-					g, state.getNpcName(), nameBounds,
-					centreY(g, nameBounds, fontRenderer.getFont()),
-					NAME_COLOR);
+				fontRenderer.drawCenteredString(g, state.getNpcName(), nameBounds,
+						centreY(g, nameBounds, fontRenderer.getFont()), NAME_COLOR);
 			}
 		}
 
@@ -215,10 +211,8 @@ public class DialogueFontsOverlay extends Overlay
 			Rectangle titleBounds = titleWidget.getBounds();
 			if (titleBounds != null && titleBounds.width > 0)
 			{
-				fontRenderer.drawCenteredString(
-					g, state.getNpcName(), titleBounds,
-					centreY(g, titleBounds, optionFont),
-					OPTION_TITLE_COLOR, optionFont);
+				fontRenderer.drawCenteredString(g, state.getNpcName(), titleBounds, centreY(g, titleBounds, optionFont),
+						OPTION_TITLE_COLOR, optionFont);
 			}
 		}
 
@@ -246,14 +240,11 @@ public class DialogueFontsOverlay extends Overlay
 				continue;
 			}
 
-			boolean hovered = mouse != null
-				&& optBounds.contains(mouse.getX(), mouse.getY());
+			boolean hovered = mouse != null && optBounds.contains(mouse.getX(), mouse.getY());
 			Color textColor = hovered ? Color.WHITE : Color.BLACK;
 
-			fontRenderer.drawCenteredString(
-				g, options.get(i), optBounds,
-				centreY(g, optBounds, optionFont),
-				textColor, optionFont);
+			fontRenderer.drawCenteredString(g, options.get(i), optBounds, centreY(g, optBounds, optionFont), textColor,
+					optionFont);
 		}
 	}
 
@@ -293,8 +284,7 @@ public class DialogueFontsOverlay extends Overlay
 		{
 			safeBlank(liveContinue);
 		}
-		renderContinueText(g, liveContinue != null ? liveContinue : state.getContinueWidget(),
-			state.getContinueText());
+		renderContinueText(g, liveContinue != null ? liveContinue : state.getContinueWidget(), state.getContinueText());
 	}
 
 	private void renderContinueText(Graphics2D g, Widget widget, String fallbackText)
@@ -305,9 +295,8 @@ public class DialogueFontsOverlay extends Overlay
 		}
 
 		String liveText = widget.getText();
-		String text = (liveText != null && !liveText.isEmpty())
-			? DialogueWidgetManager.stripTags(liveText)
-			: fallbackText;
+		String text = (liveText != null && !liveText.isEmpty()) ? DialogueWidgetManager.stripTags(liveText)
+				: fallbackText;
 
 		if (text == null || text.isEmpty())
 		{
@@ -321,10 +310,7 @@ public class DialogueFontsOverlay extends Overlay
 		}
 
 		Font font = fontRenderer.getFont();
-		fontRenderer.drawCenteredString(
-			g, text, cb,
-			centreY(g, cb, font),
-			NAME_COLOR, font);
+		fontRenderer.drawCenteredString(g, text, cb, centreY(g, cb, font), NAME_COLOR, font);
 	}
 
 	private void reBlankWidgets(DialogueState state)
@@ -390,4 +376,3 @@ public class DialogueFontsOverlay extends Overlay
 		widget.setTextColor(DialogueWidgetManager.OPTION_CAMOUFLAGE_COLOR);
 	}
 }
-
