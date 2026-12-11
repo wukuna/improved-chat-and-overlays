@@ -1,6 +1,8 @@
 package com.improvedchat;
 
+import java.text.NumberFormat;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -8,7 +10,7 @@ import net.runelite.api.ChatMessageType;
 
 public final class ChatDisplayText
 {
-	private static final Pattern TEMPLATE = Pattern.compile("<(str_[A-Za-z0-9_]+)(?:=([^<>]*))?>");
+	private static final Pattern TEMPLATE = Pattern.compile("<((?:str|int|long)_[A-Za-z0-9_]+)(?::(spacer))?(?:=([^<>]*))?>");
 
 	private ChatDisplayText()
 	{
@@ -45,13 +47,34 @@ public final class ChatDisplayText
 		StringBuffer result = new StringBuffer();
 		while (matcher.find())
 		{
-			String value = matcher.group(2);
+			String name = matcher.group(1);
+			String value = matcher.group(3);
 			if (value != null)
-				values.put(matcher.group(1), value);
-			matcher.appendReplacement(result,
-					Matcher.quoteReplacement(value != null ? "" : values.getOrDefault(matcher.group(1), "")));
+			{
+				values.put(name, value);
+				value = "";
+			}
+			else
+			{
+				value = values.getOrDefault(name, "");
+				if (matcher.group(2) != null && !name.startsWith("str_"))
+					value = formatNumber(value);
+			}
+			matcher.appendReplacement(result, Matcher.quoteReplacement(value));
 		}
 		matcher.appendTail(result);
 		return result.toString();
+	}
+
+	private static String formatNumber(String value)
+	{
+		try
+		{
+			return NumberFormat.getIntegerInstance(Locale.ENGLISH).format(Long.parseLong(value));
+		}
+		catch (NumberFormatException ignored)
+		{
+			return value;
+		}
 	}
 }

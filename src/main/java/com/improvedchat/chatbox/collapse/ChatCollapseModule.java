@@ -263,6 +263,8 @@ public class ChatCollapseModule
 
 	private void updateChatState()
 	{
+		if (client.getGameState() != GameState.LOGGED_IN)
+			return;
 		int tab = client.getVarcIntValue(VarClientID.CHAT_VIEW);
 		if (tab >= 0 && tab <= 6)
 			lastOpenTab = tab;

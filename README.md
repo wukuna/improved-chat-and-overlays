@@ -4,7 +4,7 @@ Give each conversation its own space. Build independent chat overlays with filte
 
 ## Side panel
 
-Use **Overlays, Input, Chatbox and General** for focused controls. Choose an overlay below **Overlays**, then edit **Messages**, **Style**, **Colors** and **Alerts** inline. **Manage overlays** still opens the larger editor. Input dock controls are under **Input**. Overlay backgrounds can follow RuneLite's background color; saved custom colors and images remain available.
+Use **Overlays, Input, Chatbox and General** for focused controls. Choose an overlay below **Overlays**, then edit **Messages**, **Style**, **Colors** and **Alerts** inline. **Pop-out editors** opens the same overlay settings in a separate window; it is optional. Input dock controls are under **Input**. Overlay backgrounds can follow RuneLite's background color; saved custom colors and images remain available.
 
 ## What you can do
 
@@ -39,6 +39,8 @@ When Interface Layout's built-in **Anchors** feature is available, compatible fr
 
 ## Input buttons change where you type
 
+To change which messages an overlay displays, select it under **Overlays → Messages** and choose its message types. The input dock changes where you type; it does not switch the displayed message types. Private online-status controls are not included in the overlay. Use the complete-hide hotkey to temporarily restore the native chatbox for those controls.
+
 Public, Clan, Channel (Friends Chat) and GIM are input destinations. GIM is offered when a group channel is available. The buttons preserve the visible chat tab and draft; clicking one does not send a message.
 
 [![Chat input dock and typing-destination preview in a local experimental build](docs/media/input-dock-demo.png)](docs/media/input-dock-demo.mp4)
@@ -66,7 +68,7 @@ The default active button has a blue outline and the same grey background. Any o
 | Hide entire chatbox hotkey | Hides the native chat area and every static chat button, including All and Report. |
 | Chatbox opacity | Changes the appearance of visible chat surfaces. |
 
-Assign **Chatbox → Hide entire chatbox hotkey** in RuneLite’s plugin settings. Press it again to restore chat. Dialogues remain usable. Full hiding resets on logout or profile change; Modern Chat’s visibility controls take precedence.
+Assign **Chatbox → Hide entire chatbox hotkey** in RuneLite’s plugin settings. Press it again to restore chat. Dialogues remain usable. The hidden choice is remembered separately for each profile across logins and restarts. Modern Chat’s visibility controls take precedence while active.
 
 To remove this plugin’s toolbar icon, use **Overlay setup: side panel → Hide side panel** in RuneLite’s plugin settings. Overlays keep working. Clear that setting from the normal plugin list to restore access to the editor.
 
@@ -81,7 +83,7 @@ Enable **Messages → Session History → Scroll history** to browse older lines
 
 </details>
 
-PNG, JPEG and animated GIF backgrounds are copied into local plugin storage. Moving the original file does not break the background. Choose the file again when moving the setup to another computer; profile settings alone do not transfer local media.
+PNG, JPEG and animated GIF backgrounds are copied into local plugin storage. Moving the original file does not break the background. Choose the file again when moving the setup to another computer; profile settings alone do not transfer local media. Still images retain their original resolution within the existing import limits. If an older imported image is blurry, replace it with the original file to recover its detail. The image still scales and crops to fill the overlay, so a wide image may lose its sides in a tall overlay. Animated GIFs retain their separate size and frame limits.
 
 ## Compatibility and support
 

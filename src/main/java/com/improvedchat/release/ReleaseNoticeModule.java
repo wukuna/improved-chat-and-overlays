@@ -18,12 +18,12 @@ import net.runelite.client.events.ProfileChanged;
 @Singleton
 public final class ReleaseNoticeModule
 {
-	static final String RELEASE = "2026-11-23-sidebar-and-previews";
+	static final String RELEASE = "2026-12-11-chat-display";
 	static final String SEEN_KEY = "releaseNoticeId";
 	private static final String[] UPDATES = {
-			"Edit overlays inline under Overlays, with Input, Chatbox and General tabs for shared controls.",
-			"Overlay backgrounds can follow RuneLite or keep custom colors and images.",
-			"Your saved overlays, input choices and chatbox visibility are preserved." };
+			"Overlay messages now retain kill counts, XP and GP values.",
+			"New background images retain more detail; reselect originals to replace older blurry imports.",
+			"Pop-out editors open the same overlay settings in a separate window." };
 
 	@Inject
 	private Client client;

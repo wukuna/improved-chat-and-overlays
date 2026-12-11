@@ -92,7 +92,7 @@ final class OverlayBackgroundImage
 				BufferedImage decoded = reader.read(0);
 				try
 				{
-					return new OverlayBackgroundImage(false, new BufferedImage[] { normalize(decoded, RENDER_PIXELS) },
+					return new OverlayBackgroundImage(false, new BufferedImage[] { normalize(decoded, MAX_PIXELS, 8192) },
 							new long[] { 1 }, 1);
 				}
 				finally
@@ -176,7 +176,7 @@ final class OverlayBackgroundImage
 				{
 					decoded.flush();
 				}
-				frames[i] = normalize(canvas, Math.min(RENDER_PIXELS, ANIMATION_PIXELS / count));
+				frames[i] = normalize(canvas, Math.min(RENDER_PIXELS, ANIMATION_PIXELS / count), 1024);
 				duration += (frame.delay < 2 ? 100L : frame.delay * 10L) * 1_000_000L;
 				ends[i] = duration;
 				if (previous != null)
@@ -218,11 +218,11 @@ final class OverlayBackgroundImage
 					"Choose an image with at most 8 million pixels and sides no longer than 8192 pixels.");
 	}
 
-	private static BufferedImage normalize(BufferedImage decoded, int pixels)
+	private static BufferedImage normalize(BufferedImage decoded, int pixels, int maxSide)
 	{
 		int width = decoded.getWidth(), height = decoded.getHeight();
 		double scale = Math.min(1,
-				Math.min(1024.0 / Math.max(width, height), Math.sqrt(pixels / ((double) width * height))));
+				Math.min((double) maxSide / Math.max(width, height), Math.sqrt(pixels / ((double) width * height))));
 		BufferedImage result = new BufferedImage(Math.max(1, (int) (width * scale)),
 				Math.max(1, (int) (height * scale)), BufferedImage.TYPE_INT_ARGB);
 		Graphics2D graphics = result.createGraphics();

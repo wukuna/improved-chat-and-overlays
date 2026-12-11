@@ -172,14 +172,14 @@ public class ImprovedChatPanel extends PluginPanel
 	private Component buildToolsPage()
 	{
 		WidthTrackingPanel body = verticalPage();
-		JButton settings = button("Chatbox settings…");
+		JButton settings = button("Native chatbox settings…");
 		settings.setToolTipText("Native chatbox, border, cleanup and dialogue settings.");
 		settings.addActionListener(e -> plugin.openSettings());
 		body.add(settings);
 		body.add(Box.createVerticalStrut(8));
 		JButton controls = button("Overlay controls…");
 		controls.setAlignmentX(Component.LEFT_ALIGNMENT);
-		Component help = components.help("Click an overlay name to open its editor. Changes save automatically. "
+		Component help = components.help("Select an overlay in the Overlays tab to edit it. Pop-out editors show the same settings in a separate window. "
 				+ "Hold Alt and drag an overlay to move it; right-click it for more actions.");
 		help.setVisible(false);
 		controls.addActionListener(e ->
@@ -335,7 +335,7 @@ public class ImprovedChatPanel extends PluginPanel
 			manage.add(overlayCard(overlay));
 			manage.add(Box.createVerticalStrut(6));
 		}
-		SidebarStyle.section(body, "Manage overlays", manage, false);
+		SidebarStyle.section(body, "Pop-out editors", manage, false);
 		pageScroll = scroll(body);
 		return pageScroll;
 	}
@@ -378,10 +378,10 @@ public class ImprovedChatPanel extends PluginPanel
 		JPanel top = panel(CARD);
 		top.setLayout(new BorderLayout(4, 0));
 		JButton edit = button("");
-		PlainText.set(edit, oc.getName() + "  ›");
+		PlainText.set(edit, oc.getName() + "  ↗");
 		edit.setName("overlay-selector");
 		edit.setHorizontalAlignment(JButton.LEFT);
-		edit.setToolTipText("Edit " + oc.getName());
+		edit.setToolTipText("Open the same settings for " + oc.getName() + " in a separate window");
 		edit.addActionListener(e -> openEditor(oc.getId()));
 		overlaySelectors.put(oc.getId(), edit);
 		top.add(edit, BorderLayout.CENTER);
@@ -397,7 +397,7 @@ public class ImprovedChatPanel extends PluginPanel
 		});
 		top.add(enabled, BorderLayout.EAST);
 		card.add(top);
-		edit.setToolTipText(messageSummary(oc) + " · " + fadeLabel(oc) + ". Changes save automatically.");
+		edit.setToolTipText("Open the same overlay settings in a separate window. " + messageSummary(oc) + " · " + fadeLabel(oc));
 		card.setMaximumSize(new Dimension(Integer.MAX_VALUE, card.getPreferredSize().height));
 		return card;
 	}
@@ -454,8 +454,8 @@ public class ImprovedChatPanel extends PluginPanel
 			JButton selector = overlaySelectors.get(oc.getId());
 			if (selector != null)
 			{
-				selector.setText(oc.getName() + "  ›");
-				selector.setToolTipText("Edit " + oc.getName());
+				selector.setText(oc.getName() + "  ↗");
+				selector.setToolTipText("Open the same settings for " + oc.getName() + " in a separate window");
 			}
 		}
 	}

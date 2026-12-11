@@ -373,7 +373,7 @@ final class OverlayEditor
 				plugin.isBackgroundImageLoading() ? "Loading image…" : hasImage ? "Replace image" : "Choose image");
 		chooseImage.setEnabled(!plugin.isBackgroundImageLoading());
 		chooseImage.setToolTipText(
-				"Choose a PNG, JPEG or animated GIF background. The image fills the overlay using its background opacity.");
+				"Choose a PNG, JPEG or animated GIF. Still images keep their original detail. Replace an older blurry image to reload its original. The image fills the overlay using its background opacity.");
 		chooseImage.addActionListener(e -> plugin.chooseOverlayBackground(chooseImage, oc));
 		background.add(chooseImage);
 		if (hasImage)

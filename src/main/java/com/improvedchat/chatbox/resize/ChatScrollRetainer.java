@@ -31,6 +31,7 @@ package com.improvedchat.chatbox.resize;
 
 import com.improvedchat.chatbox.resize.internal.RawScripts;
 import net.runelite.api.Client;
+import net.runelite.api.GameState;
 import net.runelite.api.ScriptID;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.VarClientID;
@@ -74,6 +75,11 @@ public final class ChatScrollRetainer
 
 	void sync()
 	{
+		if (client.getGameState() != GameState.LOGGED_IN)
+		{
+			reset();
+			return;
+		}
 
 		if (client.getVarcIntValue(VarClientID.CHAT_VIEW) == RawScripts.COLLAPSED_TAB)
 		{

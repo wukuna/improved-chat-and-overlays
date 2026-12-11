@@ -26,11 +26,11 @@ public class OverlayBackgroundImagesTest
 	private static final String NAME = "12345678-1234-1234-1234-123456789abc.png";
 
 	@Test
-	public void pngAndJpegDecodeWithinTheRenderBudget() throws Exception
+	public void stillImagesRetainTheirOriginalResolution() throws Exception
 	{
 		BufferedImage png = read(new ByteArrayInputStream(encoded(2000, 1000, "png")));
-		assertTrue(png.getWidth() <= 1024);
-		assertTrue((long) png.getWidth() * png.getHeight() <= 512 * 512);
+		assertEquals(2000, png.getWidth());
+		assertEquals(1000, png.getHeight());
 		assertEquals(2, png.getWidth() / (double) png.getHeight(), .02);
 		BufferedImage jpeg = read(new ByteArrayInputStream(encoded(20, 10, "jpeg")));
 		assertEquals(20, jpeg.getWidth());
@@ -150,7 +150,7 @@ public class OverlayBackgroundImagesTest
 		OverlayBackgroundImages images = new OverlayBackgroundImages();
 		Filepath selected = mock(Filepath.class), folder = mock(Filepath.class), output = mock(Filepath.class);
 		ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-		when(selected.openInputStream()).thenAnswer(i -> new ByteArrayInputStream(encoded(20, 10, "png")));
+		when(selected.openInputStream()).thenAnswer(i -> new ByteArrayInputStream(encoded(1366, 768, "png")));
 		when(folder.joinSegment(anyString())).thenReturn(output);
 		when(output.openOutputStream()).thenReturn(bytes);
 		List<Runnable> pending = new ArrayList<>();
@@ -171,7 +171,9 @@ public class OverlayBackgroundImagesTest
 		assertNull(result.get().error);
 		assertTrue(OverlayBackgroundImages.validName(result.get().name));
 		verify(folder).createDirectories();
-		assertNotNull(ImageIO.read(new ByteArrayInputStream(bytes.toByteArray())));
+		BufferedImage saved = ImageIO.read(new ByteArrayInputStream(bytes.toByteArray()));
+		assertEquals(1366, saved.getWidth());
+		assertEquals(768, saved.getHeight());
 		when(selected.openInputStream()).thenThrow(new IOException("Cannot read image"));
 		images.importImage(selected, () -> folder, pending::add, result::set);
 		pending.remove(0).run();
