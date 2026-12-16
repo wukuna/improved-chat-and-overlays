@@ -104,6 +104,8 @@ final class ChatPanelTooltips
 				return "Speed of the flash pulse.";
 			case "Message":
 				return "Pulse the message text when a flash is triggered.";
+			case "Growth direction":
+				return "Up keeps the bottom edge fixed. Down keeps the top edge fixed.";
 			case "Dynamic Height":
 				return "Shrink the overlay as messages fade instead of reserving empty rows.";
 			case "Hide Duplicate Count":
@@ -192,7 +194,7 @@ final class ChatPanelTooltips
 			case "Show overlay":
 				return "Empty overlays stay hidden. Preview shows sample messages.";
 			case "Fade (sec)":
-				return "Seconds before messages fade; 0 keeps messages visible.";
+				return "Seconds before messages fade. Zero or Scroll history keeps messages visible.";
 			case "Message Types":
 				return "Choose the channels and message types to display.";
 			case "Color palette":

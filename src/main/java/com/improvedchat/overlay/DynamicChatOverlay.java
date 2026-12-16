@@ -264,7 +264,7 @@ public class DynamicChatOverlay extends Overlay
 		int lineDescent = Math.max(2, metrics.getDescent() + 1);
 		int glyphHeight = lineAscent + lineDescent + metrics.getLeading();
 		int lineHeight = Math.max(1, glyphHeight - 2 + overlayConfig.getLineSpacing());
-		int visibleLines = (useDynamicHeight && !historyMode ? renderableLines.size() : maxMessages)
+		int visibleLines = (useDynamicHeight ? renderableLines.size() : maxMessages)
 				+ (inputSegments == null ? 0 : 1);
 		int contentHeight = glyphHeight + Math.max(0, visibleLines - 1) * lineHeight;
 		int widgetHeight = contentHeight + paddingY * 2;
@@ -274,16 +274,28 @@ public class DynamicChatOverlay extends Overlay
 						Math.max(3, borderInset));
 		int outerWidth = frame == null ? widgetWidth : frame.size.width;
 		int outerHeight = frame == null ? widgetHeight : frame.size.height;
+		boolean growUp = overlayConfig.isDynamicHeight() && overlayConfig.isGrowUp();
+		int reservedHeight = outerHeight;
+		if (growUp || (followPlayer && overlayConfig.isDynamicHeight()))
+		{
+			int fullHeight = widgetHeight + (maxMessages - renderableLines.size()) * lineHeight;
+			reservedHeight = dockLayout == null ? fullHeight
+					: dockLayout.attach(globalConfig.inputDockPlacement(), widgetWidth, fullHeight,
+							Math.max(3, borderInset)).size.height;
+		}
 		if (measure)
-			return new Dimension(outerWidth, outerHeight);
+			return new Dimension(outerWidth, reservedHeight);
+		int top = growUp ? reservedHeight - outerHeight : 0;
+		if (top != 0)
+			graphics.translate(0, top);
 		if (followPlayer)
 		{
-			translateToPlayer(graphics, placementMode, outerWidth, outerHeight);
+			translateToPlayer(graphics, placementMode, outerWidth, reservedHeight);
 		}
 
 		int paintHeight = outerHeight;
 		OverlayPosition anchor = getPreferredPosition() == null ? getPosition() : getPreferredPosition();
-		if (!followPlayer && useDynamicHeight && !historyMode && getPreferredLocation() == null
+		if (!growUp && !followPlayer && useDynamicHeight && getPreferredLocation() == null
 				&& (anchor == OverlayPosition.BOTTOM_LEFT || anchor == OverlayPosition.BOTTOM_RIGHT
 						|| anchor == OverlayPosition.ABOVE_CHATBOX_RIGHT)
 				&& getBounds().height > 0)
@@ -356,7 +368,9 @@ public class DynamicChatOverlay extends Overlay
 		graphics.setClip(originalClip);
 		AttentionEngine.drawBorder(graphics, overlayConfig, outerWidth, paintHeight, currentTime);
 
-		return followPlayer ? null : new Dimension(outerWidth, outerHeight);
+		if (top != 0)
+			graphics.translate(0, -top);
+		return followPlayer ? null : new Dimension(outerWidth, reservedHeight);
 	}
 
 	private List<RenderLine> messageLines(OverlayMessage msg, FontMetrics metrics, FontSize fontSize,

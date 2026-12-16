@@ -47,6 +47,12 @@ Previously **Improved Chat**. Existing settings, overlay positions and profiles 
 
 ## Usage
 
+### Overlay height and fading
+
+In the overlay editor, open **Style → Layout & Input** and enable **Dynamic Height**. Set **Growth direction** to **Up** to keep the bottom edge fixed as messages arrive or fade. **Down** keeps the top edge fixed.
+
+Under **Messages**, type a value from 0 to 300 into **Fade (sec)**. Press Enter or Tab to save it. Zero keeps messages visible. **Scroll history** pauses fading and retains your chosen duration.
+
 ### Chat input dock
 
 Open **Tools → Chat input dock** in the side panel and enable **Show input dock**. Choose Public, Clan, Channel (Friends Chat), and GIM; GIM appears when a group channel is available. These buttons change only your typing destination. They preserve your draft and visible chat tab, and send no message.

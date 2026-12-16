@@ -109,6 +109,54 @@ public class OverlayScrollIntegrationTest
 		}
 	}
 
+	@Test
+	public void upwardGrowthKeepsBackgroundBottomFixedAsMessagesComeAndGo() throws Exception
+	{
+		Fixture f = new Fixture();
+		verifyUpwardGrowth(f, false);
+	}
+
+	@Test
+	public void upwardGrowthAlsoWorksWithScrollHistory() throws Exception
+	{
+		verifyUpwardGrowth(new Fixture(), true);
+	}
+
+	private void verifyUpwardGrowth(Fixture f, boolean history) throws Exception
+	{
+		f.config.setScrollHistory(history);
+		f.config.setShowInputPreview(false);
+		f.config.setFadeOutDuration(0);
+		f.config.setDynamicHeight(true);
+		f.config.setUseRuneLiteBackground(false);
+		f.config.setBackgroundEnabled(true);
+		f.config.setBackgroundColour(java.awt.Color.BLACK);
+		assertFalse(f.config.isGrowUp());
+		f.config.setGrowUp(true);
+		List<OverlayMessage> messages = list(f.plugin, "messages");
+		messages.clear();
+		messages.add(OverlayMessage.gameMessage("One", System.currentTimeMillis(), ChatMessageType.GAMEMESSAGE, false));
+		Rectangle first = painted(f.render(f.overlay));
+		messages.add(OverlayMessage.gameMessage("Two", System.currentTimeMillis(), ChatMessageType.GAMEMESSAGE, false));
+		Rectangle second = painted(f.render(f.overlay));
+		assertTrue(first.height > 0);
+		assertTrue(second.y < first.y);
+		assertEquals(first.y + first.height, second.y + second.height);
+		messages.remove(0);
+		assertEquals(first, painted(f.render(f.overlay)));
+		f.config.setGrowUp(false);
+		assertTrue(painted(f.render(f.overlay)).y < first.y);
+	}
+
+	private static Rectangle painted(BufferedImage image)
+	{
+		Rectangle result = new Rectangle(0, 0, -1, -1);
+		for (int y = 0; y < image.getHeight(); y++)
+			if ((image.getRGB(100, y) >>> 24) != 0)
+				result.add(100, y);
+		return result;
+	}
+
 	private static void sameRows(BufferedImage a, BufferedImage b, int startY, int endY)
 	{
 		for (int y = startY; y < endY; y++)

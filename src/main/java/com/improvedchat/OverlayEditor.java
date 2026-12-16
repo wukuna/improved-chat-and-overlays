@@ -196,7 +196,6 @@ final class OverlayEditor
 			oc.setFadeOutDuration(v);
 			actions.save();
 		});
-		enableTree(fadeControl, !oc.isScrollHistory());
 		messages.add(accordion(oc, "general", "MESSAGES & VISIBILITY", true, textFieldRow("Name", oc.getName(), v ->
 		{
 			oc.setName(v);
@@ -241,7 +240,7 @@ final class OverlayEditor
 				actions.save();
 			}));
 			history.add(components.help(
-					"Mouse wheel over the overlay reads older messages. Right-click > Latest returns to new messages. History stays visible without fading and ends when the plugin stops."));
+					"Scroll to read older messages. Right-click Latest to return. Scroll history pauses Fade (sec)."));
 		}
 		messages.add(accordionPanel(oc, "history", "SESSION HISTORY", true, history));
 	}
@@ -615,7 +614,8 @@ final class OverlayEditor
 				{
 					oc.setDynamicHeight(v);
 					actions.save();
-				}), checkRow("Hide Duplicate Count", oc.isHideDuplicateCount(), v ->
+					actions.rebuild();
+				}), growthDirection(oc), checkRow("Hide Duplicate Count", oc.isHideDuplicateCount(), v ->
 				{
 					oc.setHideDuplicateCount(v);
 					actions.save();
@@ -920,6 +920,17 @@ final class OverlayEditor
 	{
 		return oc.getMessageTypes().isEmpty() ? components.help("Choose message types to see live messages.")
 				: Box.createVerticalStrut(0);
+	}
+
+	private Component growthDirection(OverlayConfig oc)
+	{
+		Component row = comboRow("Growth direction", new String[] { "Down", "Up" }, oc.isGrowUp() ? "Up" : "Down", v ->
+		{
+			oc.setGrowUp("Up".equals(v));
+			actions.save();
+		});
+		enableTree(row, oc.isDynamicHeight());
+		return row;
 	}
 
 	private Component inputPreviewOption(OverlayConfig oc)

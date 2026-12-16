@@ -18,12 +18,12 @@ import net.runelite.client.events.ProfileChanged;
 @Singleton
 public final class ReleaseNoticeModule
 {
-	static final String RELEASE = "2026-12-11-chat-display";
+	static final String RELEASE = "2026-12-15-chat-growth";
 	static final String SEEN_KEY = "releaseNoticeId";
 	private static final String[] UPDATES = {
-			"Overlay messages now retain kill counts, XP and GP values.",
-			"New background images retain more detail; reselect originals to replace older blurry imports.",
-			"Pop-out editors open the same overlay settings in a separate window." };
+			"Choose Up or Down under Style > Layout & Input > Dynamic Height.",
+			"Type a number and press Enter or Tab to save it.",
+			"Scroll history pauses fading and keeps your Fade setting." };
 
 	@Inject
 	private Client client;

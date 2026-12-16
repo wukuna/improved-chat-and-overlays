@@ -57,6 +57,7 @@ public final class OverlayConfig
 	private Color overlayTextColor = Color.WHITE;
 
 	private boolean dynamicHeight;
+	private boolean growUp;
 	private boolean hideDuplicateCount;
 	private boolean contextualColours = true;
 	private boolean showTimestamp;
@@ -504,6 +505,16 @@ public final class OverlayConfig
 		overlayTextColor = color == null ? Color.WHITE : color;
 		if (textColors != null)
 			textColors.setPrimary(overlayTextColor);
+	}
+
+	public boolean isGrowUp()
+	{
+		return growUp;
+	}
+
+	public void setGrowUp(boolean value)
+	{
+		growUp = value;
 	}
 
 	public boolean isDynamicHeight()

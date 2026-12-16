@@ -8,6 +8,7 @@ Use **Overlays, Input, Chatbox and General** for focused controls. Choose an ove
 
 ## What you can do
 
+- **Choose how an overlay grows.** Enable **Dynamic Height** under **Style → Layout & Input**. Choose **Up** to keep the bottom edge in place or **Down** to keep the top edge in place.
 - **Create separate overlays** for your chosen message types, each with its own placement, visibility, style and alerts.
 - **Switch your input mode** with selectable Public, Clan, Channel and available GIM buttons.
 - **Style text and frames** with static colors, two-color effects, RGB, rounded corners, images or animated GIFs.

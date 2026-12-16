@@ -179,13 +179,49 @@ final class ChatPanelComponents
 		return row;
 	}
 
+	private static void commitNumber(SpinnerNumberModel model, JTextField field, int min, int max)
+	{
+		int value;
+		try
+		{
+			value = Integer.parseInt(field.getText().trim());
+		}
+		catch (NumberFormatException invalid)
+		{
+			value = (int) model.getValue();
+		}
+		if (value >= min && value <= max)
+			model.setValue(value);
+		field.setText(model.getValue().toString());
+	}
+
 	static Component spinnerRow(String name, int value, int min, int max, int step,
 			java.util.function.Consumer<Integer> setter)
 	{
-		JSpinner spinner = new JSpinner(new SpinnerNumberModel(value, min, max, step));
+		SpinnerNumberModel model = new SpinnerNumberModel(value, min, max, step);
+		JSpinner spinner = new JSpinner(model);
+		JTextField field = new JTextField(Integer.toString(value));
+		field.setHorizontalAlignment(JTextField.RIGHT);
+		field.setToolTipText(tooltipFor(name) + " (" + min + " to " + max + ")");
+		spinner.setEditor(field);
+		field.addActionListener(e -> commitNumber(model, field, min, max));
+		field.addFocusListener(new FocusAdapter()
+		{
+			@Override
+			public void focusLost(FocusEvent event)
+			{
+				if (!event.isTemporary())
+					commitNumber(model, field, min, max);
+			}
+		});
 		spinner.setPreferredSize(new Dimension(94, 24));
 		spinner.setMaximumSize(new Dimension(94, 24));
-		spinner.addChangeListener(e -> setter.accept(((Number) spinner.getValue()).intValue()));
+		spinner.addChangeListener(e ->
+		{
+			int current = (int) spinner.getValue();
+			field.setText(Integer.toString(current));
+			setter.accept(current);
+		});
 		return controlRow(name, spinner);
 	}
 
@@ -231,8 +267,6 @@ final class ChatPanelComponents
 		}
 		if (control instanceof javax.swing.JComponent)
 			((javax.swing.JComponent) control).setToolTipText(tooltipFor(name));
-		if (control instanceof JSpinner && ((JSpinner) control).getEditor() instanceof JSpinner.DefaultEditor)
-			((JSpinner.DefaultEditor) ((JSpinner) control).getEditor()).getTextField().setToolTipText(tooltipFor(name));
 		title.setToolTipText(tooltipFor(name));
 		row.add(title, compact ? BorderLayout.CENTER : BorderLayout.NORTH);
 		row.add(control, compact ? BorderLayout.EAST : BorderLayout.CENTER);

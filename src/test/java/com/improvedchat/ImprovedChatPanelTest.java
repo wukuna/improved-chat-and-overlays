@@ -305,6 +305,41 @@ public class ImprovedChatPanelTest
 	}
 
 	@Test
+	public void typedFadeSurvivesEnterFocusLossAndReopeningTheEditor() throws Exception
+	{
+		SwingUtilities.invokeAndWait(() ->
+		{
+			FakePlugin plugin = new FakePlugin();
+			OverlayConfig config = plugin.configs.get(0);
+			config.setScrollHistory(false);
+			config.setFadeOutDuration(170);
+			ImprovedChatPanel panel = editingPanel(plugin);
+			var spinner = (javax.swing.JSpinner) namedComponent(editor(panel), "Fade (sec)");
+			var field = (javax.swing.JTextField) spinner.getEditor();
+			int saves = plugin.saves;
+			for (var listener : field.getFocusListeners())
+				listener.focusGained(new java.awt.event.FocusEvent(field, java.awt.event.FocusEvent.FOCUS_GAINED));
+			field.selectAll();
+			field.replaceSelection("30");
+			var enter = field.getInputMap().get(javax.swing.KeyStroke.getKeyStroke("ENTER"));
+			field.getActionMap().get(enter).actionPerformed(
+				new java.awt.event.ActionEvent(field, java.awt.event.ActionEvent.ACTION_PERFORMED, ""));
+			assertEquals(30, config.getFadeOutDuration());
+			assertEquals(saves + 1, plugin.saves);
+			field.selectAll();
+			field.replaceSelection("17");
+			for (var listener : field.getFocusListeners())
+				listener.focusLost(new java.awt.event.FocusEvent(field, java.awt.event.FocusEvent.FOCUS_LOST));
+			assertEquals(17, config.getFadeOutDuration());
+			assertEquals(saves + 2, plugin.saves);
+			panel.rebuild();
+			var reopened = (javax.swing.JSpinner) namedComponent(editor(panel), "Fade (sec)");
+			assertEquals(17, reopened.getValue());
+			assertEquals("17", ((javax.swing.JTextField) reopened.getEditor()).getText());
+		});
+	}
+
+	@Test
 	public void lineSpacingControlSavesOnlyTheEditedOverlay() throws Exception
 	{
 		SwingUtilities.invokeAndWait(() ->
