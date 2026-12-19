@@ -18,12 +18,13 @@ import net.runelite.client.events.ProfileChanged;
 @Singleton
 public final class ReleaseNoticeModule
 {
-	static final String RELEASE = "2026-12-15-chat-growth";
+	static final String RELEASE = "2026-12-19-input-colors";
 	static final String SEEN_KEY = "releaseNoticeId";
 	private static final String[] UPDATES = {
-			"Choose Up or Down under Style > Layout & Input > Dynamic Height.",
-			"Type a number and press Enter or Tab to save it.",
-			"Scroll history pauses fading and keeps your Fade setting." };
+			"Open Colors > Input Preview to set colors for each overlay.",
+			"Choose separate colors for your name, idle prompt and typed text.",
+			"Enable Use channel colors to match your current chat channel."
+	};
 
 	@Inject
 	private Client client;

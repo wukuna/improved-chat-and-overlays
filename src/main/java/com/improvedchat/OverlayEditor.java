@@ -116,6 +116,7 @@ final class OverlayEditor
 		addFilterAndClanControls(messages, oc);
 
 		addTextColors(colors, oc);
+		addInputColors(colors, oc);
 
 		addAlertControls(alerts, oc);
 
@@ -468,6 +469,46 @@ final class OverlayEditor
 		}
 		if (hasClanMessages(oc))
 			messages.add(accordionPanel(oc, "clanDisplay", "CLAN DISPLAY", false, clanDisplay));
+	}
+
+	private void addInputColors(JPanel colors, OverlayConfig oc)
+	{
+		if (!oc.isShowInputPreview())
+			return;
+		JPanel input = panel(CARD);
+		input.setLayout(new BoxLayout(input, BoxLayout.Y_AXIS));
+		input.add(checkRow("Custom input colors", oc.isCustomInputColors(), enabled ->
+		{
+			oc.setCustomInputColors(enabled);
+			actions.save();
+			actions.rebuild();
+		}));
+		if (oc.isCustomInputColors())
+		{
+			input.add(colorRow("Username", oc.getInputNameColor(), color ->
+			{
+				oc.setInputNameColor(color);
+				actions.save();
+			}));
+			input.add(colorRow("Idle prompt", oc.getInputPromptColor(), color ->
+			{
+				oc.setInputPromptColor(color);
+				actions.save();
+			}));
+			input.add(checkRow("Use channel colors", oc.isInputChannelColor(), enabled ->
+			{
+				oc.setInputChannelColor(enabled);
+				actions.save();
+				actions.rebuild();
+			}));
+			if (!oc.isInputChannelColor())
+				input.add(colorRow("Typed text", oc.getInputTextColor(), color ->
+				{
+					oc.setInputTextColor(color);
+					actions.save();
+				}));
+		}
+		colors.add(accordionPanel(oc, "inputColors", "INPUT PREVIEW", false, input), 1);
 	}
 
 	private void addTextColors(JPanel colors, OverlayConfig oc)

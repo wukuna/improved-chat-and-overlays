@@ -64,6 +64,11 @@ public final class OverlayConfig
 	private TimestampStyle timestampStyle = TimestampStyle.CLOCK_TIME;
 	private boolean showInputPreview;
 	private boolean previewOnlyWhenTyping;
+	private boolean customInputColors;
+	private boolean inputChannelColor;
+	private Color inputNameColor;
+	private Color inputPromptColor;
+	private Color inputTextColor;
 	private boolean show = true;
 	private int toggleKeyCode;
 	private int toggleKeyModifiers;
@@ -580,6 +585,56 @@ public final class OverlayConfig
 	public void setShowInputPreview(boolean value)
 	{
 		showInputPreview = value;
+	}
+
+	public boolean isCustomInputColors()
+	{
+		return customInputColors;
+	}
+
+	public void setCustomInputColors(boolean value)
+	{
+		customInputColors = value;
+	}
+
+	public boolean isInputChannelColor()
+	{
+		return inputChannelColor;
+	}
+
+	public void setInputChannelColor(boolean value)
+	{
+		inputChannelColor = value;
+	}
+
+	public Color getInputNameColor()
+	{
+		return inputNameColor == null ? Color.WHITE : inputNameColor;
+	}
+
+	public void setInputNameColor(Color value)
+	{
+		inputNameColor = value;
+	}
+
+	public Color getInputPromptColor()
+	{
+		return inputPromptColor == null ? Color.WHITE : inputPromptColor;
+	}
+
+	public void setInputPromptColor(Color value)
+	{
+		inputPromptColor = value;
+	}
+
+	public Color getInputTextColor()
+	{
+		return inputTextColor == null ? getTextSettings().publicColour() : inputTextColor;
+	}
+
+	public void setInputTextColor(Color value)
+	{
+		inputTextColor = value;
 	}
 
 	public boolean isPreviewOnlyWhenTyping()

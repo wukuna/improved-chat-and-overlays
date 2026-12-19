@@ -126,6 +126,64 @@ public class InputPreviewScrollTest
 				assertEquals("Pixel " + x + "," + y, a.getRGB(x, y), b.getRGB(x, y));
 	}
 
+	@Test
+	public void previewColorsOverrideMarkupAndTrackTheSelectedInputWithoutChangingThePalette()
+	{
+		Fixture f = new Fixture();
+		Widget widget = mock(Widget.class);
+		when(f.client.getWidget(InterfaceID.Chatbox.INPUT)).thenReturn(widget);
+		when(widget.getText()).thenReturn("Alice: <col=0000ff>Press Enter to Chat</col>");
+		BufferedImage original = f.render("");
+		f.config.setCustomInputColors(true);
+		f.config.setInputNameColor(Color.GREEN);
+		f.config.setInputPromptColor(Color.RED);
+		f.config.setInputTextColor(Color.YELLOW);
+		BufferedImage idle = f.render("");
+		assertTrue(contains(idle, Color.GREEN));
+		assertTrue(contains(idle, Color.RED));
+		when(widget.getText()).thenReturn("Alice: <col=0000ff>Hello</col>*");
+		assertTrue(contains(f.render("Hello"), Color.YELLOW));
+		f.config.setInputChannelColor(true);
+		f.config.getTextSettings().setChannelColor(4, Color.MAGENTA);
+		when(f.client.getVarcIntValue(VarClientID.CHATBOX_MODE)).thenReturn(2);
+		assertTrue(contains(f.render("Hello"), Color.MAGENTA));
+		when(f.client.getVarcIntValue(VarClientID.CHATBOX_MODE)).thenReturn(0);
+		assertTrue(contains(f.render("Hello"), Color.CYAN));
+		f.config.setCustomInputColors(false);
+		when(widget.getText()).thenReturn("Alice: <col=0000ff>Press Enter to Chat</col>");
+		samePixels(original, f.render(""), 0, 320);
+		verify(widget, never()).setText(anyString());
+	}
+
+	@Test
+	public void channelPreviewTracksDockModesAndLeavesAnimatedMessagesAlone()
+	{
+		Fixture f = new Fixture();
+		f.config.setCustomInputColors(true);
+		f.config.setInputChannelColor(true);
+		f.config.setInputNameColor(Color.WHITE);
+		f.config.setAnimatedTextStyle(AnimatedTextStyle.RGB_STATIC);
+		int[] paletteIndexes = { 1, 3, 4, 5, 6 };
+		for (int mode = 0; mode < paletteIndexes.length; mode++)
+		{
+			Color color = new Color(40 + mode * 30, 215, 80);
+			f.config.getTextSettings().setChannelColor(paletteIndexes[mode], color);
+			when(f.client.getVarcIntValue(VarClientID.CHATBOX_MODE)).thenReturn(mode);
+			assertTrue("Input mode " + mode, contains(f.render("Test message"), color));
+		}
+		assertEquals(AnimatedTextStyle.RGB_STATIC, f.config.getAnimatedTextStyle());
+		verify(f.client, never()).setVarcIntValue(anyInt(), anyInt());
+	}
+
+	private static boolean contains(BufferedImage image, Color color)
+	{
+		for (int x = 0; x < image.getWidth(); x++)
+			for (int y = 0; y < image.getHeight(); y++)
+				if (image.getRGB(x, y) == color.getRGB())
+					return true;
+		return false;
+	}
+
 	private static final class Fixture
 	{
 		final Client client = mock(Client.class);

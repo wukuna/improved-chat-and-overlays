@@ -758,6 +758,26 @@ public class DynamicChatOverlay extends Overlay
 		}
 	}
 
+	private Color inputTextColor()
+	{
+		if (!overlayConfig.isInputChannelColor())
+			return overlayConfig.getInputTextColor();
+		OverlayTextSettings colors = overlayConfig.getTextSettings();
+		switch (client.getVarcIntValue(VarClientID.CHATBOX_MODE))
+		{
+			case 1:
+				return colors.friendsColour();
+			case 2:
+				return colors.clanColour();
+			case 3:
+				return colors.guestClanColour();
+			case 4:
+				return colors.gimClanColour();
+			default:
+				return colors.publicColour();
+		}
+	}
+
 	private InputPreview buildInputPreviewSegments(FontMetrics metrics, FontSize fontSize, IndexedSprite[] modIcons)
 	{
 		if (!overlayConfig.isShowInputPreview())
@@ -778,9 +798,19 @@ public class DynamicChatOverlay extends Overlay
 			return null;
 		}
 
-		Color inherited = hasTyped ? overlayConfig.getTextSettings().publicColour() : Color.WHITE;
-		Color messageColor = OverlayStyleEngine.resolveTextColor(overlayConfig, inherited);
-		Color nameColor = overlayConfig.isOverlayColorOverrideEnabled() ? messageColor : Color.WHITE;
+		Color nameColor;
+		Color messageColor;
+		if (overlayConfig.isCustomInputColors())
+		{
+			nameColor = overlayConfig.getInputNameColor();
+			messageColor = hasTyped ? inputTextColor() : overlayConfig.getInputPromptColor();
+		}
+		else
+		{
+			Color inherited = hasTyped ? overlayConfig.getTextSettings().publicColour() : Color.WHITE;
+			messageColor = OverlayStyleEngine.resolveTextColor(overlayConfig, inherited);
+			nameColor = overlayConfig.isOverlayColorOverrideEnabled() ? messageColor : Color.WHITE;
+		}
 
 		List<TextSegment> name = new ArrayList<>();
 		List<TextSegment> body;
@@ -797,7 +827,14 @@ public class DynamicChatOverlay extends Overlay
 			body = ChatRenderUtils.parseTextWithColoursAndIcons(text, metrics, modIcons, false, messageColor, fontSize,
 					chatColorConfig);
 		}
-		if (overlayConfig.getAnimatedTextStyle() == com.improvedchat.model.AnimatedTextStyle.RGB_STATIC)
+		if (overlayConfig.isCustomInputColors())
+		{
+			for (TextSegment segment : name)
+				segment.textStyle = com.improvedchat.model.AnimatedTextStyle.NORMAL;
+			for (TextSegment segment : body)
+				segment.textStyle = com.improvedchat.model.AnimatedTextStyle.NORMAL;
+		}
+		else if (overlayConfig.getAnimatedTextStyle() == com.improvedchat.model.AnimatedTextStyle.RGB_STATIC)
 		{
 			int[] offset = { 0 };
 			name = ChatRenderUtils.rainbowSegments(name, overlayConfig.getTextSettings().rainbowStyle(), metrics,

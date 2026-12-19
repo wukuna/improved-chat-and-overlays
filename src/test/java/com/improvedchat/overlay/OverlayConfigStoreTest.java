@@ -2,6 +2,8 @@ package com.improvedchat.overlay;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
+import java.awt.Color;
+import java.util.List;
 import net.runelite.api.ChatMessageType;
 import org.junit.Test;
 import static org.junit.Assert.*;
@@ -9,6 +11,28 @@ import static org.junit.Assert.*;
 public class OverlayConfigStoreTest
 {
 	private final Gson gson = new Gson();
+
+	@Test
+	public void previewColorsAreIndependentPerOverlayAndSurviveReloads()
+	{
+		List<OverlayConfig> saved = OverlayConfigStore.read(gson, "[{\"id\":\"a\"},{\"id\":\"b\"}]");
+		OverlayConfig first = saved.get(0);
+		assertFalse(first.isCustomInputColors());
+		first.setCustomInputColors(true);
+		first.setInputChannelColor(true);
+		first.setInputNameColor(Color.GREEN);
+		first.setInputPromptColor(Color.PINK);
+		first.setInputTextColor(Color.YELLOW);
+		List<OverlayConfig> loaded = OverlayConfigStore.read(gson, gson.toJson(saved));
+		assertTrue(loaded.get(0).isCustomInputColors());
+		assertTrue(loaded.get(0).isInputChannelColor());
+		assertEquals(Color.GREEN, loaded.get(0).getInputNameColor());
+		assertEquals(Color.PINK, loaded.get(0).getInputPromptColor());
+		assertEquals(Color.YELLOW, loaded.get(0).getInputTextColor());
+		assertFalse(loaded.get(1).isCustomInputColors());
+		assertFalse(loaded.get(1).isInputChannelColor());
+		assertEquals(Color.WHITE, loaded.get(1).getInputNameColor());
+	}
 
 	@Test
 	public void deletedOverlaysStayDeletedAfterSavingAndReloading()
