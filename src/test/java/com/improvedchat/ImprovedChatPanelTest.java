@@ -447,6 +447,51 @@ public class ImprovedChatPanelTest
 	}
 
 	@Test
+	public void followAndCountsAppearOnlyForAnAttachedDock() throws Exception
+	{
+		SwingUtilities.invokeAndWait(() ->
+		{
+			FakePlugin plugin = new FakePlugin();
+			ImprovedChatConfig defaults = new ImprovedChatConfig() {};
+			assertFalse(defaults.inputDockFollow());
+			assertFalse(defaults.inputDockUnread());
+			for (int i = 0; i < 4; i++)
+			{
+				int step = i;
+				plugin.dockConfig = new ImprovedChatConfig()
+				{
+					public boolean inputDockEnabled() { return true; }
+					public boolean inputDockFollow() { return step == 3; }
+					public String inputDockTarget() { return step == 1 ? "" : plugin.configs.get(0).getId(); }
+					public com.improvedchat.input.InputDockPlacement inputDockPlacement()
+					{
+						return step == 0 ? com.improvedchat.input.InputDockPlacement.FLOATING
+								: com.improvedchat.input.InputDockPlacement.BOTTOM;
+					}
+				};
+				TestPanel panel = new TestPanel(plugin);
+				if (step == 3)
+				{
+					panel.setSize(225, 670);
+					findTabs(panel).setSelectedIndex(1);
+					layout(panel);
+					try
+					{
+						capture(panel, "dock-narrow");
+					}
+					catch (Exception e)
+					{
+						throw new AssertionError(e);
+					}
+				}
+				assertEquals(step >= 2, findButton(panel, "Show selected chat") != null);
+				assertEquals(step == 3, findButton(panel, "Show unread counts") != null);
+				assertEquals(0, plugin.saves);
+			}
+		});
+	}
+
+	@Test
 	public void colorsStayTogetherAndTargetsSaveIndependently() throws Exception
 	{
 		SwingUtilities.invokeAndWait(() ->

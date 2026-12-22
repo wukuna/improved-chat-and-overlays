@@ -3,6 +3,7 @@ package com.improvedchat.overlay;
 import com.improvedchat.ImprovedChatConfig;
 import com.improvedchat.chatbox.offline.ClanChatPresentationService;
 import com.improvedchat.ImprovedChatPlugin;
+import com.improvedchat.input.ChatInputMode;
 import com.improvedchat.model.FontSize;
 import com.improvedchat.model.MessageCategory;
 import com.improvedchat.model.OverlayMessage;
@@ -48,6 +49,7 @@ public class DynamicChatOverlay extends Overlay
 	private final ClanChatPresentationService clanPresentationService;
 	private OverlayConfig overlayConfig;
 	private PlacementMode appliedPlacementMode;
+	private ChatInputMode lastView;
 	private final OverlayScrollback scrollback = new OverlayScrollback();
 	private final OverlayLayoutCache layoutCache = new OverlayLayoutCache();
 	private static final java.util.concurrent.atomic.AtomicLong PAINT_ORDER = new java.util.concurrent.atomic.AtomicLong();
@@ -215,9 +217,19 @@ public class DynamicChatOverlay extends Overlay
 		boolean historyMode = overlayConfig.isScrollHistory() && currentTime >= previewUntil;
 		if (!historyMode)
 			scrollBounds = new java.awt.Rectangle();
-		List<OverlayMessage> messages = currentTime < previewUntil ? previewMessages
-				: historyMode ? plugin.getHistoryForOverlay(overlayConfig)
-						: plugin.getMessagesForOverlay(overlayConfig);
+		ChatInputMode view = dockLayout == null ? null : dock.followedMode(overlayConfig.getId());
+		if (view != lastView)
+		{
+			scrollback.latest();
+			lastView = view;
+		}
+		List<OverlayMessage> messages;
+		if (currentTime < previewUntil)
+			messages = previewMessages;
+		else if (view != null)
+			messages = plugin.selectMessages(overlayConfig, historyMode, view);
+		else
+			messages = historyMode ? plugin.getHistoryForOverlay(overlayConfig) : plugin.getMessagesForOverlay(overlayConfig);
 		int startIndex = Math.max(0, messages.size() - maxMessages);
 		List<RenderLine> renderableLines = new ArrayList<>();
 

@@ -12,7 +12,7 @@ Use **Overlays, Input, Chatbox and General** for focused controls. Choose an ove
 
 ## Features
 
-- **Chat input dock:** selectable Public, Clan, Channel and available GIM buttons, automatic sizing, adjustable scale and attachment to an overlay. Buttons change the input destination only.
+- **Chat input dock:** selectable Public, Clan, Channel and available GIM buttons, automatic sizing, adjustable scale and attachment to an overlay. An attached overlay can follow the selected chat and show unread counts.
 - **Custom chat overlays** with independent message types, placement, size, fonts, colors, borders, timestamps, fade behavior, attention effects, and input preview.
 - **Overlay colors** in one **Colors** tab: independent Static color, Duo Cycle, Duo Wave, RGB cycle and RGB wave modes for message text, timestamps and borders. Each has an optional Pulse with its own timer.
 - **Rounded corners** under **Style > Frame** round both the background and border, including animated RGB and flashing borders. Hover controls for brief explanations.
@@ -55,7 +55,9 @@ Under **Messages**, type a value from 0 to 300 into **Fade (sec)**. Press Enter 
 
 ### Chat input dock
 
-Open **Tools → Chat input dock** in the side panel and enable **Show input dock**. Choose Public, Clan, Channel (Friends Chat), and GIM; GIM appears when a group channel is available. These buttons change only your typing destination. They preserve your draft and visible chat tab, and send no message.
+Open **Input → Chat input dock** in the side panel and enable **Show input dock**. Choose Public, Clan, Channel (Friends Chat), and GIM. GIM appears when a group channel is available. Choosing a button switches your typing destination and preserves your draft and the native chat tab.
+
+Choose a side or bottom placement and select an overlay under **Attach to**. Enable **Show selected chat** to display that channel in the attached overlay. The overlay keeps its filters and appearance. Turn the option off to restore the saved channels. **Show unread counts** shows up to 99 unread messages per button, then 99+. Select a channel to clear its count.
 
 [![Chat input dock and typing-destination preview in a local experimental build](media/input-dock-demo.png)](media/input-dock-demo.mp4)
 
@@ -69,7 +71,7 @@ Input buttons have their own click handling, separate from chatbox click-through
 
 ![Chat input button background, border, selected border, text and unavailable-mode colors](media/input-button-colors.jpg)
 
-*Example settings. The input dock changes the typing destination, not the visible chat tab, and does not send a message.*
+*Example settings. The dock preserves the native chat tab. Selecting a button never sends a message.*
 
 ### Custom overlays
 

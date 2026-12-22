@@ -229,6 +229,14 @@ public class ImprovedChatPanel extends PluginPanel
 				}
 				body.add(comboRow("Attach to", targets.toArray(new DockTarget[0]), selected,
 						value -> plugin.setInputDockSetting("inputDockTarget", value.id)));
+				if (!selected.id.isEmpty())
+				{
+					body.add(checkRow("Show selected chat", config.inputDockFollow(),
+							value -> plugin.setInputDockSetting("inputDockFollow", value)));
+					if (config.inputDockFollow())
+						body.add(checkRow("Show unread counts", config.inputDockUnread(),
+								value -> plugin.setInputDockSetting("inputDockUnread", value)));
+				}
 			}
 			dockHelp(body);
 		}
@@ -238,7 +246,7 @@ public class ImprovedChatPanel extends PluginPanel
 	private void dockHelp(JPanel body)
 	{
 		JPanel more = SidebarStyle.section(body, "More settings", false);
-		more.add(components.help("Input buttons switch typing destination only. Alt-drag a floating dock to move or resize it."));
+		more.add(components.help("Dock buttons always switch where you type. Alt-drag a floating dock to move or resize it."));
 		more.setToolTipText("Channel means Friends Chat. Unavailable chats are dimmed. Attached docks follow their overlay's visibility and frame.");
 	}
 

@@ -18,12 +18,12 @@ import net.runelite.client.events.ProfileChanged;
 @Singleton
 public final class ReleaseNoticeModule
 {
-	static final String RELEASE = "2026-12-19-input-colors";
+	static final String RELEASE = "2026-12-21-dock-channels";
 	static final String SEEN_KEY = "releaseNoticeId";
 	private static final String[] UPDATES = {
-			"Open Colors > Input Preview to set colors for each overlay.",
-			"Choose separate colors for your name, idle prompt and typed text.",
-			"Enable Use channel colors to match your current chat channel."
+			"Open Input > Chat input dock and attach the dock to an overlay.",
+			"Enable Show selected chat to switch the overlay with the dock.",
+			"Enable Show unread counts to see new messages on other dock buttons."
 	};
 
 	@Inject

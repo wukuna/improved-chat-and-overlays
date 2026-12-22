@@ -38,9 +38,11 @@ The complete-hide hotkey remembers the chatbox choice for each RuneLite profile 
 
 When Interface Layout's built-in **Anchors** feature is available, compatible free chat overlays and floating input docks can join a container. Enable **Edit anchors** there and use the RuneLite drag hotkey; an attached side/bottom dock follows its chat overlay. Drag a member outside the anchor to detach it. Each overlay keeps its own styling, filters and visibility rules.
 
-## Input buttons change where you type
+## Chat input dock
 
-To change which messages an overlay displays, select it under **Overlays → Messages** and choose its message types. The input dock changes where you type; it does not switch the displayed message types. Private online-status controls are not included in the overlay. Use the complete-hide hotkey to temporarily restore the native chatbox for those controls.
+To change which messages an overlay displays, select it under **Overlays → Messages** and choose its message types. By default, dock buttons switch where you type. To switch what you see too, choose an overlay under **Input → Chat input dock → Attach to** and enable **Show selected chat**. Turn it off to restore the saved channels. **Show unread counts** displays new message counts on the other dock buttons.
+
+Private online-status controls are not included in the overlay. Use the complete-hide hotkey to temporarily restore the native chatbox for those controls.
 
 Public, Clan, Channel (Friends Chat) and GIM are input destinations. GIM is offered when a group channel is available. The buttons preserve the visible chat tab and draft; clicking one does not send a message.
 

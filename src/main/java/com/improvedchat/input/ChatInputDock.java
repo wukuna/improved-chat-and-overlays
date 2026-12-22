@@ -1,6 +1,7 @@
 package com.improvedchat.input;
 
 import com.improvedchat.ImprovedChatConfig;
+import com.improvedchat.model.OverlayMessage;
 import com.improvedchat.chatbox.resize.TopLevelModals;
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -16,6 +17,7 @@ import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -45,6 +47,7 @@ public class ChatInputDock extends MouseAdapter
 	private final ImprovedChatConfig config;
 	private final net.runelite.client.config.RuneLiteConfig runeLiteConfig;
 	private final AtomicLong generation = new AtomicLong();
+	private final ConcurrentHashMap<ChatInputMode, Integer> unread = new ConcurrentHashMap<>();
 	private volatile boolean active;
 	private volatile HitMap painted;
 	private volatile ChatInputMode routedMode;
@@ -70,6 +73,7 @@ public class ChatInputDock extends MouseAdapter
 
 	public void shutDown()
 	{
+		unread.clear();
 		active = false;
 		routedMode = null;
 		invalidate();
@@ -84,6 +88,7 @@ public class ChatInputDock extends MouseAdapter
 	@Subscribe
 	public void onProfileChanged(ProfileChanged event)
 	{
+		unread.clear();
 		routedMode = null;
 		invalidate();
 	}
@@ -92,7 +97,10 @@ public class ChatInputDock extends MouseAdapter
 	public void onGameStateChanged(GameStateChanged event)
 	{
 		if (event.getGameState() != GameState.LOGGED_IN && event.getGameState() != GameState.LOADING)
+		{
 			routedMode = null;
+			unread.clear();
+		}
 		invalidate();
 	}
 
@@ -101,6 +109,12 @@ public class ChatInputDock extends MouseAdapter
 	{
 		if (ImprovedChatConfig.GROUP.equals(event.getGroup()))
 		{
+			String key = event.getKey();
+			if ("inputDockTarget".equals(key) || "inputDockFollow".equals(key) || "inputDockUnread".equals(key)
+					|| !config.inputDockEnabled() || config.inputDockPlacement() == InputDockPlacement.FLOATING)
+				unread.clear();
+			else
+				unread.keySet().removeIf(button -> !button.selected(config));
 			ChatInputMode mode = routedMode;
 			if (!config.inputDockEnabled() || (mode != null && !mode.selected(config)))
 				routedMode = null;
@@ -164,6 +178,52 @@ public class ChatInputDock extends MouseAdapter
 		return config.inputDockPlacement() != InputDockPlacement.FLOATING && overlayId.equals(config.inputDockTarget())
 				? layout(graphics, config.inputDockPlacement().isVertical())
 				: null;
+	}
+
+	private ChatInputMode selectedMode()
+	{
+		return ChatInputMode.forInput(client.getVarcIntValue(VarClientID.CHATBOX_MODE));
+	}
+
+	public ChatInputMode followedMode(String overlayId)
+	{
+		return overlayId.equals(config.inputDockTarget()) ? followedMode() : null;
+	}
+
+	private ChatInputMode followedMode()
+	{
+		if (!active || !config.inputDockFollow() || !config.inputDockEnabled()
+				|| config.inputDockPlacement() == InputDockPlacement.FLOATING
+				|| config.inputDockTarget().isEmpty() || client.getGameState() != GameState.LOGGED_IN)
+			return null;
+		ChatInputMode mode = selectedMode();
+		return mode != null && mode.selected(config) && mode.available(client) ? mode : null;
+	}
+
+	public ChatInputMode unreadChannel(OverlayMessage message)
+	{
+		if (!config.inputDockUnread() || !config.inputDockFollow())
+			return null;
+		ChatInputMode mode = ChatInputMode.forMessage(message);
+		if (mode == null || !mode.selected(config) || !mode.available(client))
+			return null;
+		ChatInputMode current = followedMode();
+		return current != null && current != mode ? mode : null;
+	}
+
+	public void recordUnread(ChatInputMode mode)
+	{
+		unread.merge(mode, 1, (count, one) -> Math.min(100, count + one));
+	}
+
+	public void clearUnread()
+	{
+		unread.clear();
+	}
+
+	int unreadCount(ChatInputMode mode)
+	{
+		return unread.getOrDefault(mode, 0);
 	}
 
 	public boolean canSwitch()
@@ -253,7 +313,10 @@ public class ChatInputDock extends MouseAdapter
 				g.drawRoundRect(0, 0, layout.size.width - 1, layout.size.height - 1, layout.px(14), layout.px(14));
 			}
 			boolean ready = canSwitch();
-			int selected = client.getVarcIntValue(VarClientID.CHATBOX_MODE);
+			ChatInputMode selected = selectedMode();
+			boolean showCounts = !floating && config.inputDockFollow() && config.inputDockUnread();
+			if (showCounts && selected != null)
+				unread.remove(selected);
 			List<Shape> regions = new ArrayList<>();
 			List<Boolean> enabled = new ArrayList<>();
 			Rectangle dockBounds = g.getTransform().createTransformedShape(new Rectangle(layout.size)).getBounds();
@@ -263,7 +326,7 @@ public class ChatInputDock extends MouseAdapter
 				ChatInputMode mode = layout.modes.get(i);
 				Rectangle rect = layout.buttons.get(i);
 				boolean available = ready && mode.available(client);
-				boolean chosen = selected == mode.value;
+				boolean chosen = mode == selected;
 				Color background = config.inputDockButtonBackground();
 				g.setColor(background == null ? runeLiteConfig.overlayBackgroundColor() : background);
 				g.fillRoundRect(rect.x, rect.y, rect.width, rect.height, layout.px(8), layout.px(8));
@@ -273,7 +336,11 @@ public class ChatInputDock extends MouseAdapter
 				Graphics2D icon = (Graphics2D) g.create();
 				icon.translate(rect.x + layout.px(10), rect.y + layout.px(9));
 				icon.scale(layout.scale, layout.scale);
-				drawIcon(icon, mode);
+				int count = showCounts ? unreadCount(mode) : 0;
+				if (count > 0)
+					drawUnread(icon, count);
+				else
+					drawIcon(icon, mode);
 				icon.dispose();
 				int baseline = rect.y + (rect.height - g.getFontMetrics().getHeight()) / 2
 						+ g.getFontMetrics().getAscent();
@@ -304,6 +371,17 @@ public class ChatInputDock extends MouseAdapter
 		{
 			g.dispose();
 		}
+	}
+
+	private void drawUnread(Graphics2D g, int count)
+	{
+		String label = count > 99 ? "99+" : Integer.toString(count);
+		Color text = g.getColor();
+		g.setColor(config.inputDockSelectedBorder());
+		g.drawRoundRect(-4, 0, 24, 16, 9, 9);
+		g.setFont(g.getFont().deriveFont(java.awt.Font.BOLD, 11f));
+		g.setColor(text);
+		g.drawString(label, 8 - g.getFontMetrics().stringWidth(label) / 2, 12);
 	}
 
 	private static void drawIcon(Graphics2D g, ChatInputMode mode)
@@ -376,6 +454,7 @@ public class ChatInputDock extends MouseAdapter
 					{
 						client.setVarcIntValue(VarClientID.CHATBOX_MODE, mode.value);
 						routedMode = mode;
+						unread.remove(mode);
 						if (canRebuildInput())
 							client.runScript(CHAT_INPUT_WIDGET_BUILD);
 					}

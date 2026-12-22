@@ -13,6 +13,7 @@ import com.improvedchat.compat.ModernChatCompatibility;
 import com.improvedchat.compat.ModernChatOwnership;
 import com.improvedchat.dialogue.DialogueFontsModule;
 import com.improvedchat.release.ReleaseNoticeModule;
+import com.improvedchat.input.ChatInputMode;
 import com.improvedchat.model.MessageCategory;
 import com.improvedchat.model.OverlayMessage;
 import com.improvedchat.overlay.AttentionEngine;
@@ -343,7 +344,7 @@ public class ImprovedChatPlugin extends Plugin implements net.runelite.client.in
 		{
 			icon = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
 		}
-		navButton = NavigationButton.builder().tooltip("Improved Chat and Overlays").icon(icon).priority(10)
+		navButton = NavigationButton.builder().tooltip("Improved Chat and Overlays").icon(icon).priority(8)
 				.panel(panel).build();
 		if (!config.hideSidePanel())
 		{
@@ -526,6 +527,8 @@ public class ImprovedChatPlugin extends Plugin implements net.runelite.client.in
 		selectionCaches.remove(oc.getId() + ":history");
 		selectionCaches.remove(oc.getId() + ":visible");
 		clearedThrough.remove(oc.getId());
+		for (ChatInputMode mode : ChatInputMode.values())
+			clearedThrough.remove(oc.getId() + ":" + mode.name());
 		DynamicChatOverlay toRemove = null;
 		for (DynamicChatOverlay overlay : overlays)
 		{
@@ -924,7 +927,9 @@ public class ImprovedChatPlugin extends Plugin implements net.runelite.client.in
 			DynamicChatOverlay overlay = (DynamicChatOverlay) event.getOverlay();
 			if ("Clear".equals(event.getEntry().getOption()))
 			{
-				clearedThrough.put(overlay.getOverlayConfig().getId(), OverlayMessage.latestSequence());
+				String id = overlay.getOverlayConfig().getId();
+				ChatInputMode view = inputDock == null ? null : inputDock.followedMode(id);
+				clearedThrough.put(view == null ? id : id + ":" + view.name(), OverlayMessage.latestSequence());
 				overlay.showLatest();
 			}
 			else if ("Latest".equals(event.getEntry().getOption()))
@@ -1237,8 +1242,11 @@ public class ImprovedChatPlugin extends Plugin implements net.runelite.client.in
 		if (message.getSender() != null && client.getLocalPlayer() != null && net.runelite.client.util.Text
 				.removeTags(message.getSender()).equalsIgnoreCase(client.getLocalPlayer().getName()))
 			return;
+		ChatInputMode unread = inputDock == null ? null : inputDock.unreadChannel(message);
 		for (OverlayConfig overlay : overlayConfigs)
 		{
+			if (unread != null && overlay.getId().equals(config.inputDockTarget()) && passesDockFilter(overlay, message))
+				inputDock.recordUnread(unread);
 			if (!overlay.getNotification().isEnabled() || !overlay.isShow())
 				continue;
 			if (OverlayNotifications.eligible(overlay, message, getMessagesForOverlay(overlay)))
@@ -1246,6 +1254,16 @@ public class ImprovedChatPlugin extends Plugin implements net.runelite.client.in
 				sendOverlayNotification(overlay.getNotification(), OverlayNotifications.message(overlay, message));
 			}
 		}
+	}
+
+	private boolean passesDockFilter(OverlayConfig overlay, OverlayMessage message)
+	{
+		if (isBossKcFilterEnabled() && message.isBossKc())
+			return false;
+		if (OverlayMessageFilter.usesGlobalChatFilter(config.useChatFilter(), overlay))
+			return !isChatFilterEnabled() || !chatMessageFilter.matches(message.getMessage());
+		return !overlayMessageFilters.computeIfAbsent(overlay.getId(), id -> new OverlayMessageFilter())
+				.shouldExclude(overlay, message);
 	}
 
 	protected void sendOverlayNotification(Notification notification, String message)
@@ -1273,17 +1291,17 @@ public class ImprovedChatPlugin extends Plugin implements net.runelite.client.in
 
 	public List<OverlayMessage> getHistoryForOverlay(OverlayConfig overlayConfig)
 	{
-		return selectMessages(overlayConfig, true);
+		return selectMessages(overlayConfig, true, null);
 	}
 
 	public List<OverlayMessage> getMessagesForOverlay(OverlayConfig overlayConfig)
 	{
-		return selectMessages(overlayConfig, false);
+		return selectMessages(overlayConfig, false, null);
 	}
 
-	private List<OverlayMessage> selectMessages(OverlayConfig overlayConfig, boolean history)
+	public List<OverlayMessage> selectMessages(OverlayConfig overlayConfig, boolean history, ChatInputMode view)
 	{
-		Set<ChatMessageType> types = overlayConfig.getMessageTypes();
+		Set<ChatMessageType> types = view == null ? overlayConfig.getMessageTypes() : view.types;
 		if (messages.isEmpty() || types.isEmpty())
 		{
 			return new ArrayList<>(0);
@@ -1301,14 +1319,17 @@ public class ImprovedChatPlugin extends Plugin implements net.runelite.client.in
 
 		int maxMessages = history ? overlayConfig.getHistoryLimit() : overlayConfig.getMaxMessages();
 		List<OverlayMessage> source = messages.snapshot();
-		long boundary = clearedThrough.getOrDefault(overlayConfig.getId(), 0L);
+		String id = overlayConfig.getId();
+		long boundary = clearedThrough.getOrDefault(id, 0L);
+		if (view != null)
+			boundary = Math.max(boundary, clearedThrough.getOrDefault(id + ":" + view.name(), 0L));
 		Object key = java.util.Arrays.asList(new java.util.HashSet<>(types), fadeOutDuration, gameFilterEnabled,
 				bossKcFilterEnabled, useGlobalChatFilter, globalChatFilterActive, maxMessages,
 				config.collapseDuplicates(), boundary, renderRevision.get(), overlayConfig.getFilterMode(),
 				overlayConfig.getFilteredWords(), overlayConfig.getFilteredRegex(), overlayConfig.getFilteredNames());
 		com.improvedchat.overlay.OverlaySelectionCache cache = selectionCaches.computeIfAbsent(
-				overlayConfig.getId() + (history ? ":history" : ":visible"),
-				id -> new com.improvedchat.overlay.OverlaySelectionCache());
+				id + (history ? ":history" : ":visible"),
+				keyId -> new com.improvedchat.overlay.OverlaySelectionCache());
 		List<OverlayMessage> cached = cache.get(source, key, currentTime);
 		if (cached != null)
 			return cached;
@@ -1345,6 +1366,8 @@ public class ImprovedChatPlugin extends Plugin implements net.runelite.client.in
 
 	public void clearAllMessages()
 	{
+		if (inputDock != null)
+			inputDock.clearUnread();
 		messages.clear();
 	}
 

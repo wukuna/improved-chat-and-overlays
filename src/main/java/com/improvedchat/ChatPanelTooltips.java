@@ -14,6 +14,10 @@ final class ChatPanelTooltips
 			return "Seconds for one complete color cycle or wave.";
 		switch (name)
 		{
+			case "Show selected chat":
+				return "Follow the dock in this overlay only. Turn off to restore its saved channels.";
+			case "Show unread counts":
+				return "Count new messages on the other buttons until you select them.";
 			case "Text color source":
 				return "Keep original message colors, use channel palette colors, or choose one custom color.";
 			case "Custom timestamp color":

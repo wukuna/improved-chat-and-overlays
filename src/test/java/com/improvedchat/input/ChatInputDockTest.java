@@ -39,6 +39,20 @@ public class ChatInputDockTest
 {
 	static class Settings implements ImprovedChatConfig
 	{
+		boolean follow, counts;
+
+		@Override
+		public boolean inputDockFollow()
+		{
+			return follow;
+		}
+
+		@Override
+		public boolean inputDockUnread()
+		{
+			return counts;
+		}
+
 		boolean enabled = true;
 		boolean publicButton = true, clan = true, channel = true, gim = true;
 		int scale = 100;

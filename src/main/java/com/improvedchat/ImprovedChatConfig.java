@@ -16,10 +16,10 @@ import net.runelite.client.config.Units;
 public interface ImprovedChatConfig extends Config
 {
 	String GROUP = "improvedchat";
-	@ConfigSection(name = "Chat input dock", description = "Buttons for the typing destination. Configure attachment in the side panel Tools tab.", position = 5, closedByDefault = true)
+	@ConfigSection(name = "Chat input dock", description = "Buttons for the typing destination. Configure attachment in the side panel Input tab.", position = 5, closedByDefault = true)
 	String inputDockSection = "inputDock";
 
-	@ConfigItem(keyName = "inputDockEnabled", name = "Show input dock", description = "Show buttons that switch only your typing destination", section = inputDockSection, position = 0)
+	@ConfigItem(keyName = "inputDockEnabled", name = "Show input dock", description = "Show buttons for your typing destination and optional attached chat view", section = inputDockSection, position = 0)
 	default boolean inputDockEnabled()
 	{
 		return false;
@@ -57,7 +57,7 @@ public interface ImprovedChatConfig extends Config
 		return 100;
 	}
 
-	@ConfigItem(hidden = true, keyName = "inputDockPlacement", name = "Dock placement", description = "Choose a floating dock or attach it in the side panel Tools tab")
+	@ConfigItem(hidden = true, keyName = "inputDockPlacement", name = "Dock placement", description = "Choose a floating dock or attach it in the side panel Input tab")
 	default com.improvedchat.input.InputDockPlacement inputDockPlacement()
 	{
 		return com.improvedchat.input.InputDockPlacement.FLOATING;
@@ -67,6 +67,18 @@ public interface ImprovedChatConfig extends Config
 	default String inputDockTarget()
 	{
 		return "";
+	}
+
+	@ConfigItem(hidden = true, keyName = "inputDockFollow", name = "Show selected chat", description = "Show the selected channel in the attached overlay")
+	default boolean inputDockFollow()
+	{
+		return false;
+	}
+
+	@ConfigItem(hidden = true, keyName = "inputDockUnread", name = "Show unread counts", description = "Show unread messages on the other dock buttons")
+	default boolean inputDockUnread()
+	{
+		return false;
 	}
 
 	@ConfigItem(hidden = true, keyName = "inputDockButtonBackground", name = "Button background", description = "Chat input button background, shared by selected and unselected buttons")
