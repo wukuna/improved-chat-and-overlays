@@ -198,6 +198,8 @@ Native offline status adds an icon; native name colors remain under RuneLite Cha
 
 Improved Chat and Overlays can use RuneLite Chat Color as its baseline color source or configured fallback colors for game, public, private, friends, clan, guest clan, Group Ironman, trade, challenge, broadcast, autochat, and other supported message types.
 
+With **Use channel colors** enabled for the input preview, type `/` for Friends Chat, `//` for Clan, `///` for Guest Clan or `////` for Group Ironman on a group account. Named prefixes such as `/c ` and `/p ` also work. Removing the prefix restores the selected channel’s color. The preview leaves the selected button and message destination alone.
+
 Open **Colors → Text Colors**. With **Text mode → Static color**, choose **Text color source → Message colors** to retain original message colors and use the selected RuneLite palette, **Channel palette** for the overlay’s channel colors, or **Custom color** to pick one color. **Color palette → RuneLite (automatic)** follows the current chatbox mode; transparent and opaque stay fixed. RuneLite’s own settings are read, never changed.
 
 #### Message Color Rules

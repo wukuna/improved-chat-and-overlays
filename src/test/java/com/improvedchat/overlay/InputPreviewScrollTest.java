@@ -175,6 +175,69 @@ public class InputPreviewScrollTest
 		verify(f.client, never()).setVarcIntValue(anyInt(), anyInt());
 	}
 
+	@Test
+	public void typedPrefixColorsOnlyTheDraftAndClearingItRestoresTheSelectedMode()
+	{
+		Fixture f = new Fixture();
+		f.config.setCustomInputColors(true);
+		f.config.setInputChannelColor(true);
+		f.config.setInputNameColor(Color.WHITE);
+		f.config.getTextSettings().setChannelColor(3, Color.ORANGE);
+		f.config.getTextSettings().setChannelColor(4, Color.MAGENTA);
+		f.config.getTextSettings().setChannelColor(5, Color.GREEN);
+		f.config.getTextSettings().setChannelColor(6, Color.PINK);
+		when(f.client.getVarcIntValue(VarClientID.CHATBOX_MODE)).thenReturn(0);
+		assertTrue(contains(f.render("//helloworld"), Color.MAGENTA));
+		assertTrue(contains(f.render("///hello"), Color.GREEN));
+		assertTrue(contains(f.render("//"), Color.MAGENTA));
+		assertTrue(contains(f.render("/"), Color.ORANGE));
+		assertTrue(contains(f.render("hello //world"), Color.CYAN));
+		assertTrue(contains(f.render("hello"), Color.CYAN));
+		assertTrue(contains(f.render("////hello"), Color.GREEN));
+		assertTrue(contains(f.render("/@g hello"), Color.MAGENTA));
+		assertTrue(contains(f.render("/@P hello"), Color.ORANGE));
+		for (int account : new int[] { 4, 5, 6 })
+		{
+			when(f.client.getVarbitValue(net.runelite.api.gameval.VarbitID.IRONMAN)).thenReturn(account);
+			assertTrue(contains(f.render("////hello"), Color.PINK));
+			assertTrue(contains(f.render("/g hello"), Color.PINK));
+			assertTrue(contains(f.render("/@g hello"), Color.PINK));
+		}
+		when(f.client.getVarcIntValue(VarClientID.CHATBOX_MODE)).thenReturn(2);
+		assertTrue(contains(f.render("/P hello"), Color.CYAN));
+		assertTrue(contains(f.render("/@p hello"), Color.CYAN));
+		assertTrue(contains(f.render("/GC hello"), Color.GREEN));
+		assertTrue(contains(f.render("/@gc hello"), Color.GREEN));
+		assertTrue(contains(f.render("/f hello"), Color.ORANGE));
+		assertTrue(contains(f.render("/@f hello"), Color.ORANGE));
+		assertTrue(contains(f.render("/cat"), Color.ORANGE));
+		assertTrue(contains(f.render("regular message"), Color.MAGENTA));
+		when(f.client.getVarcIntValue(VarClientID.CHATBOX_MODE)).thenReturn(0);
+		assertTrue(contains(f.render("/C hello"), Color.MAGENTA));
+		assertTrue(contains(f.render("/@c hello"), Color.MAGENTA));
+		verify(f.client, never()).setVarcIntValue(anyInt(), anyInt());
+		verify(f.client, never()).setVarcStrValue(anyInt(), anyString());
+	}
+
+	@Test
+	public void slashPreviewRespectsMarkupAndDisabledChannelColors()
+	{
+		Fixture f = new Fixture();
+		Widget input = mock(Widget.class);
+		when(f.client.getWidget(InterfaceID.Chatbox.INPUT)).thenReturn(input);
+		when(input.getText()).thenReturn("Alice: <col=0000ff>//hello</col>*");
+		f.config.setCustomInputColors(true);
+		f.config.setInputTextColor(Color.YELLOW);
+		f.config.setInputNameColor(Color.GREEN);
+		f.config.getTextSettings().setChannelColor(4, Color.MAGENTA);
+		assertTrue(contains(f.render("//hello"), Color.YELLOW));
+		f.config.setInputChannelColor(true);
+		BufferedImage image = f.render("//hello");
+		assertTrue(contains(image, Color.MAGENTA));
+		assertTrue(contains(image, Color.GREEN));
+		verify(input, never()).setText(anyString());
+	}
+
 	private static boolean contains(BufferedImage image, Color color)
 	{
 		for (int x = 0; x < image.getWidth(); x++)

@@ -26,6 +26,7 @@ import net.runelite.api.Player;
 import net.runelite.api.Point;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.VarClientID;
+import net.runelite.api.gameval.VarbitID;
 import net.runelite.api.widgets.Widget;
 import net.runelite.client.config.ChatColorConfig;
 import net.runelite.client.ui.overlay.Overlay;
@@ -770,11 +771,27 @@ public class DynamicChatOverlay extends Overlay
 		}
 	}
 
-	private Color inputTextColor()
+	private Color inputTextColor(String typed)
 	{
 		if (!overlayConfig.isInputChannelColor())
 			return overlayConfig.getInputTextColor();
 		OverlayTextSettings colors = overlayConfig.getTextSettings();
+		if (typed.startsWith("/"))
+		{
+			if (typed.startsWith("////") || namedPrefix(typed, "g "))
+			{
+				int type = client.getVarbitValue(VarbitID.IRONMAN);
+				if (type >= 4 && type <= 6)
+					return colors.gimClanColour();
+			}
+			if (typed.startsWith("///") || typed.startsWith("/@gc") || namedPrefix(typed, "gc "))
+				return colors.guestClanColour();
+			if (typed.startsWith("//") || typed.startsWith("/@c") || typed.startsWith("/@g") || namedPrefix(typed, "c "))
+				return colors.clanColour();
+			if (typed.startsWith("/@p") || typed.regionMatches(true, 1, "p ", 0, 2))
+				return colors.publicColour();
+			return colors.friendsColour();
+		}
 		switch (client.getVarcIntValue(VarClientID.CHATBOX_MODE))
 		{
 			case 1:
@@ -788,6 +805,12 @@ public class DynamicChatOverlay extends Overlay
 			default:
 				return colors.publicColour();
 		}
+	}
+
+	private static boolean namedPrefix(String typed, String command)
+	{
+		int start = typed.startsWith("/@") ? 2 : 1;
+		return typed.regionMatches(true, start, command, 0, command.length());
 	}
 
 	private InputPreview buildInputPreviewSegments(FontMetrics metrics, FontSize fontSize, IndexedSprite[] modIcons)
@@ -815,7 +838,7 @@ public class DynamicChatOverlay extends Overlay
 		if (overlayConfig.isCustomInputColors())
 		{
 			nameColor = overlayConfig.getInputNameColor();
-			messageColor = hasTyped ? inputTextColor() : overlayConfig.getInputPromptColor();
+			messageColor = hasTyped ? inputTextColor(typed) : overlayConfig.getInputPromptColor();
 		}
 		else
 		{
