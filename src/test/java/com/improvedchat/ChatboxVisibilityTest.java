@@ -70,6 +70,25 @@ public class ChatboxVisibilityTest
 	}
 
 	@Test
+	public void privateStatusUsesTheNativeButtonBarWithoutShowingMessages() throws Exception
+	{
+		Fixture f = new Fixture();
+		f.visibility.toggle();
+		when(f.config.getConfiguration("improvedchat", "keepChatButtons")).thenReturn("true");
+		f.visibility.setAvailable(true);
+		f.visibility.onBeforeRender(new BeforeRender());
+		assertTrue(f.visibility.isHidden());
+		assertTrue(f.widgets.get(AREA).isSelfHidden());
+		assertFalse(f.widgets.get(BAR).isSelfHidden());
+		when(f.config.getConfiguration("improvedchat", "keepChatButtons")).thenReturn("false");
+		f.visibility.setAvailable(true);
+		assertTrue(f.widgets.get(BAR).isSelfHidden());
+		f.visibility.setAvailable(false);
+		assertFalse(f.widgets.get(BAR).isSelfHidden());
+		assertFalse(f.widgets.get(AREA).isSelfHidden());
+	}
+
+	@Test
 	public void toggleHidesEntireAreaAndBarAndRestoresTheirOriginalState() throws Exception
 	{
 		Fixture f = new Fixture();

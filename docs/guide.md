@@ -20,7 +20,7 @@ Use **Overlays, Input, Chatbox and General** for focused controls. Choose an ove
 - **Per-overlay chat filtering** with Off, Hide Matches, Show Only Matches, word, regex, and sender/name rules.
 - **Clan presentation in overlays** with rank icons plus independently configurable offline status, icon, name color, and offline color.
 - **Native chat resizing** in resizable and fixed layouts, including drag resizing, private-chat rewrapping, secondary sizes, and keybind control.
-- **Complete chatbox hiding:** a separate hotkey hides the chat area and every static chat button while keeping dialogues usable.
+- **Complete chatbox hiding:** a separate hotkey hides the chat area. You can keep the buttons visible, and dialogues remain usable.
 - **Collapsible native chat** with a compact single-button mode, unread indicators, hover text, and a collapse keybind.
 - **Message color rules and alerts** with literal or regex matching, nine configurable rule colors, flash triggers, and overlay-only rainbow styling.
 - **Native chat cleanup** for timestamps, channel labels, ranks, scrollbars, channel color bars, startup/reconnect messages, chat menus, and clan/friends/GIM presentation.
@@ -99,7 +99,7 @@ Turn off **Messages → Show channel names** to remove the bracketed clan/friend
 
 Set **Messages → Messages & Visibility → Toggle hotkey** in each overlay's editor. Click the field and press a combination; Escape clears it. One press toggles every overlay assigned to that combination, including disabled overlays. The Enabled state is saved with the overlay; its **Show overlay** condition still applies. Holding a key does not repeat the toggle.
 
-In regular chatbox settings, **Hide entire chatbox hotkey** hides the chat area and all chat buttons, including All and Report. Press it again to restore their previous state. This is separate from **Collapse Chat Keybind**, works without enabling collapse, and leaves dialogue prompts usable. The chosen hidden state is saved per profile across logouts and client restarts. Disabling the plugin restores the native chatbox without erasing that preference. If Modern Chat temporarily owns visibility, Improved Chat preserves your saved choice for when it can resume control. Use distinct keys for collapse, resizing and full hiding.
+Under **Chatbox**, the **Hide entire chatbox hotkey** hides messages and the button bar by default. Enable **Keep chat buttons when hidden** to leave the bar visible. Right-click **Private** to change your online status while messages are hidden. Press the hotkey again to restore the chatbox. This is separate from **Collapse Chat Keybind**, works without enabling collapse, and leaves dialogue prompts usable. The chosen hidden state is saved per profile across logouts and client restarts. Disabling the plugin restores the native chatbox without erasing that preference. If Modern Chat temporarily owns visibility, Improved Chat preserves your saved choice for when it can resume control. Use distinct keys for collapse, resizing and full hiding.
 
 ### Scrollable session history
 
@@ -198,7 +198,7 @@ Native offline status adds an icon; native name colors remain under RuneLite Cha
 
 Improved Chat and Overlays can use RuneLite Chat Color as its baseline color source or configured fallback colors for game, public, private, friends, clan, guest clan, Group Ironman, trade, challenge, broadcast, autochat, and other supported message types.
 
-With **Use channel colors** enabled for the input preview, type `/` for Friends Chat, `//` for Clan, `///` for Guest Clan or `////` for Group Ironman on a group account. Named prefixes such as `/c ` and `/p ` also work. Removing the prefix restores the selected channel’s color. The preview leaves the selected button and message destination alone.
+With **Use channel colors** enabled for the input preview, type `/` for Friends Chat, `//` for Clan, `///` for Guest Clan or `////` for Group Ironman on a group account. Named prefixes such as `/c ` and `/p ` also work. The preview follows the overlay’s chat color source and uses its channel palette when no configured color is available. Removing the prefix restores the selected channel’s color. The preview leaves the selected button and message destination alone.
 
 Open **Colors → Text Colors**. With **Text mode → Static color**, choose **Text color source → Message colors** to retain original message colors and use the selected RuneLite palette, **Channel palette** for the overlay’s channel colors, or **Custom color** to pick one color. **Color palette → RuneLite (automatic)** follows the current chatbox mode; transparent and opaque stay fixed. RuneLite’s own settings are read, never changed.
 

@@ -776,34 +776,56 @@ public class DynamicChatOverlay extends Overlay
 		if (!overlayConfig.isInputChannelColor())
 			return overlayConfig.getInputTextColor();
 		OverlayTextSettings colors = overlayConfig.getTextSettings();
+		ChatMessageType channel = inputChannel(typed);
+		Color configured = ChatRenderUtils.getConfiguredChatColor(channel, false, chatColorConfig,
+			OverlayChatColors.resolveSource(colors.chatColorSource(), client));
+		if (configured != null)
+			return configured;
+		switch (channel)
+		{
+			case FRIENDSCHAT:
+				return colors.friendsColour();
+			case CLAN_CHAT:
+				return colors.clanColour();
+			case CLAN_GUEST_CHAT:
+				return colors.guestClanColour();
+			case CLAN_GIM_CHAT:
+				return colors.gimClanColour();
+			default:
+				return colors.publicColour();
+		}
+	}
+
+	private ChatMessageType inputChannel(String typed)
+	{
 		if (typed.startsWith("/"))
 		{
 			if (typed.startsWith("////") || namedPrefix(typed, "g "))
 			{
 				int type = client.getVarbitValue(VarbitID.IRONMAN);
 				if (type >= 4 && type <= 6)
-					return colors.gimClanColour();
+					return ChatMessageType.CLAN_GIM_CHAT;
 			}
 			if (typed.startsWith("///") || typed.startsWith("/@gc") || namedPrefix(typed, "gc "))
-				return colors.guestClanColour();
+				return ChatMessageType.CLAN_GUEST_CHAT;
 			if (typed.startsWith("//") || typed.startsWith("/@c") || typed.startsWith("/@g") || namedPrefix(typed, "c "))
-				return colors.clanColour();
+				return ChatMessageType.CLAN_CHAT;
 			if (typed.startsWith("/@p") || typed.regionMatches(true, 1, "p ", 0, 2))
-				return colors.publicColour();
-			return colors.friendsColour();
+				return ChatMessageType.PUBLICCHAT;
+			return ChatMessageType.FRIENDSCHAT;
 		}
 		switch (client.getVarcIntValue(VarClientID.CHATBOX_MODE))
 		{
 			case 1:
-				return colors.friendsColour();
+				return ChatMessageType.FRIENDSCHAT;
 			case 2:
-				return colors.clanColour();
+				return ChatMessageType.CLAN_CHAT;
 			case 3:
-				return colors.guestClanColour();
+				return ChatMessageType.CLAN_GUEST_CHAT;
 			case 4:
-				return colors.gimClanColour();
+				return ChatMessageType.CLAN_GIM_CHAT;
 			default:
-				return colors.publicColour();
+				return ChatMessageType.PUBLICCHAT;
 		}
 	}
 

@@ -696,7 +696,7 @@ public final class ChatRenderUtils
 		return new Color(Integer.parseInt(hex, 16));
 	}
 
-	private static Color getConfiguredChatColor(ChatMessageType type, boolean highlight,
+	static Color getConfiguredChatColor(ChatMessageType type, boolean highlight,
 			ChatColorConfig chatColorConfig, ChatColorSource source)
 	{
 		if (type == null || chatColorConfig == null || source == ChatColorSource.WIDGET)

@@ -831,10 +831,18 @@ public interface ImprovedChatConfig extends Config
 		return Color.WHITE;
 	}
 
-	@ConfigItem(keyName = "hideChatboxHotkey", name = "Hide entire chatbox hotkey", description = "Toggle the regular chatbox and every chat button. Dialogues remain usable. Separate from collapse; remembered for each profile across logins and restarts. Suspended while Modern Chat controls visibility.", section = chatboxSection, position = 34)
+	@ConfigItem(keyName = "hideChatboxHotkey", name = "Hide entire chatbox hotkey", description = "Toggle the regular chatbox. Chat buttons can be kept visible. Dialogues remain usable. Separate from collapse; remembered for each profile across logins and restarts. Suspended while Modern Chat controls visibility.", section = chatboxSection, position = 34)
 	default Keybind hideChatboxHotkey()
 	{
 		return Keybind.NOT_SET;
+	}
+
+	@ConfigItem(keyName = "keepChatButtons", name = "Keep chat buttons when hidden",
+		description = "Leave the game's chat buttons visible when hiding the chatbox. Right-click Private to change your online status.",
+		section = chatboxSection, position = 35)
+	default boolean keepChatButtons()
+	{
+		return false;
 	}
 
 	@ConfigItem(keyName = "chatboxBorderThickness", name = "Border thickness", description = "Thickness of the regular chatbox border", section = chatboxSection, position = 30)

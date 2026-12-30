@@ -42,7 +42,7 @@ When Interface Layout's built-in **Anchors** feature is available, compatible fr
 
 To change which messages an overlay displays, select it under **Overlays → Messages** and choose its message types. By default, dock buttons switch where you type. To switch what you see too, choose an overlay under **Input → Chat input dock → Attach to** and enable **Show selected chat**. Turn it off to restore the saved channels. **Show unread counts** displays new message counts on the other dock buttons.
 
-Private online-status controls are not included in the overlay. Use the complete-hide hotkey to temporarily restore the native chatbox for those controls.
+To change your online status with messages hidden, enable **Chatbox → Keep chat buttons when hidden**. Right-click the native **Private** button to choose your status.
 
 Public, Clan, Channel (Friends Chat) and GIM are input destinations. GIM is offered when a group channel is available. The buttons preserve the visible chat tab and draft; clicking one does not send a message.
 
@@ -68,7 +68,7 @@ The default active button has a blue outline and the same grey background. Any o
 | Choice | Result |
 | --- | --- |
 | Collapse chat | Replaces the native chatbox with a compact button. |
-| Hide entire chatbox hotkey | Hides the native chat area and every static chat button, including All and Report. |
+| Hide entire chatbox hotkey | Hides the native chat area. The button bar also hides by default. |
 | Chatbox opacity | Changes the appearance of visible chat surfaces. |
 
 Assign **Chatbox → Hide entire chatbox hotkey** in RuneLite’s plugin settings. Press it again to restore chat. Dialogues remain usable. The hidden choice is remembered separately for each profile across logins and restarts. Modern Chat’s visibility controls take precedence while active.

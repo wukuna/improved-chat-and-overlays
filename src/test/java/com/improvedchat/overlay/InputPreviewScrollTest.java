@@ -21,6 +21,27 @@ import static org.mockito.Mockito.*;
 public class InputPreviewScrollTest
 {
 	@Test
+	public void typedChannelFollowsTheOverlaySourceAndFallsBackToItsPalette()
+	{
+		Fixture f = new Fixture();
+		f.config.setCustomInputColors(true);
+		f.config.setInputChannelColor(true);
+		f.config.getTextSettings().setChannelColor(4, Color.MAGENTA);
+		when(f.colors.opaqueClanChatMessage()).thenReturn(Color.ORANGE);
+		when(f.colors.transparentClanChatMessage()).thenReturn(Color.GREEN);
+		assertTrue(contains(f.render("//hi"), Color.ORANGE));
+		when(f.client.isResized()).thenReturn(true);
+		when(f.client.getVarbitValue(net.runelite.api.gameval.VarbitID.CHATBOX_TRANSPARENCY)).thenReturn(1);
+		assertTrue(contains(f.render("//hi"), Color.GREEN));
+		f.config.getTextSettings().setSource(com.improvedchat.ChatColorSource.OPAQUE);
+		assertTrue(contains(f.render("/c hi"), Color.ORANGE));
+		f.config.getTextSettings().setSource(com.improvedchat.ChatColorSource.WIDGET);
+		assertTrue(contains(f.render("//hi"), Color.MAGENTA));
+		f.config.getTextSettings().setSource(com.improvedchat.ChatColorSource.TRANSPARENT);
+		assertTrue(contains(f.render("hello"), Color.CYAN));
+	}
+
+	@Test
 	public void longInputShowsTheSameTailAndKeepsTheNameAcrossFontsAndAlignments()
 	{
 		Fixture f = new Fixture();
@@ -253,6 +274,8 @@ public class InputPreviewScrollTest
 		final OverlayConfig config = new OverlayConfig();
 		final DynamicChatOverlay overlay;
 
+		final net.runelite.client.config.ChatColorConfig colors = mock(net.runelite.client.config.ChatColorConfig.class);
+
 		Fixture()
 		{
 			when(client.getGameState()).thenReturn(GameState.LOGGED_IN);
@@ -268,7 +291,7 @@ public class InputPreviewScrollTest
 			when(plugin.getMessagesForOverlay(config)).thenReturn(Collections.emptyList());
 			overlay = new DynamicChatOverlay(plugin, new ImprovedChatConfig()
 			{
-			}, client, null, new ClanChatPresentationService(), config);
+			}, client, colors, new ClanChatPresentationService(), config);
 		}
 
 		BufferedImage render(String typed)

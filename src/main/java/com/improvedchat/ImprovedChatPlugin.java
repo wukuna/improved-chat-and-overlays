@@ -1133,7 +1133,8 @@ public class ImprovedChatPlugin extends Plugin implements net.runelite.client.in
 		}
 		if ("hideChatboxHotkey".equals(event.getKey()))
 			refreshVisibilityHotkeys();
-		if ("hideChatboxHotkey".equals(event.getKey()) || "chatboxHidden".equals(event.getKey()))
+		if ("hideChatboxHotkey".equals(event.getKey()) || "chatboxHidden".equals(event.getKey())
+				|| "keepChatButtons".equals(event.getKey()))
 			refreshChatboxVisibility();
 		if ("useChatFilter".equals(event.getKey()) || event.getKey().startsWith("inputDock"))
 			refreshPanel();

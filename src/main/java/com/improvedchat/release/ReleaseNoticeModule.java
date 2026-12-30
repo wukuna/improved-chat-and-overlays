@@ -18,12 +18,12 @@ import net.runelite.client.events.ProfileChanged;
 @Singleton
 public final class ReleaseNoticeModule
 {
-	static final String RELEASE = "2026-12-21-dock-channels";
+	static final String RELEASE = "2026-12-29-private-status";
 	static final String SEEN_KEY = "releaseNoticeId";
 	private static final String[] UPDATES = {
-			"Open Input > Chat input dock and attach the dock to an overlay.",
-			"Enable Show selected chat to switch the overlay with the dock.",
-			"Enable Show unread counts to see new messages on other dock buttons."
+			"In Chatbox, enable Keep chat buttons when hidden to leave the button bar visible.",
+			"Right-click Private to change your online status while messages are hidden.",
+			"Input previews now use the selected chat color source for the channel you type in."
 	};
 
 	@Inject

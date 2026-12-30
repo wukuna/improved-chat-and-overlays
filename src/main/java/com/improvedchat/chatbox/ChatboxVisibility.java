@@ -25,6 +25,7 @@ public final class ChatboxVisibility
 	private com.improvedchat.chatbox.resize.ChatDialogBoxes dialogs;
 	private final Map<Widget, Boolean> owned = new IdentityHashMap<>();
 	private boolean hidden;
+	private boolean keepButtons;
 	private int scriptDepth;
 
 	public boolean isHidden()
@@ -41,6 +42,7 @@ public final class ChatboxVisibility
 
 	public void setAvailable(boolean available)
 	{
+		keepButtons = Boolean.parseBoolean(configManager.getConfiguration("improvedchat", "keepChatButtons"));
 		hidden = available && Boolean.parseBoolean(configManager.getConfiguration("improvedchat", "chatboxHidden"));
 		scriptDepth = 0;
 		apply();
@@ -77,7 +79,8 @@ public final class ChatboxVisibility
 		restore();
 		if (!hidden || client.getGameState() != GameState.LOGGED_IN || scriptDepth != 0)
 			return;
-		hide(InterfaceID.Chatbox.CONTROLS);
+		if (!keepButtons)
+			hide(InterfaceID.Chatbox.CONTROLS);
 
 		if (dialogs.isDialogOpen())
 		{
