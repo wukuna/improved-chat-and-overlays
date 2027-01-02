@@ -5,7 +5,6 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
-import net.runelite.client.ui.FontManager;
 
 public final class FontStyler
 {
@@ -16,6 +15,11 @@ public final class FontStyler
 	public static FontMetrics setupGraphics(Graphics2D graphics, FontSize fontSize, OverlayConfig config)
 	{
 		AttentionEngine.beginOverlay(config);
+		return setupText(graphics, fontSize, config);
+	}
+
+	static FontMetrics setupText(Graphics2D graphics, FontSize fontSize, OverlayConfig config)
+	{
 		ChatRenderUtils.setupGraphics(graphics, fontSize);
 		Font base = graphics.getFont();
 		String family = config == null ? "RuneScape" : config.getFontFamily();
@@ -24,9 +28,8 @@ public final class FontStyler
 		if (family != null && !"RuneScape".equalsIgnoreCase(family))
 		{
 			int style = bold ? Font.BOLD : Font.PLAIN;
-			float size = FontManager.getRunescapeFont().getSize2D() * (fontSize == null ? 1f : fontSize.getScale());
-			Font selected = new Font(family, style, Math.max(1, Math.round(size))).deriveFont(style, size);
-			graphics.setFont(selected);
+			int size = fontSize == null ? FontSize.DEFAULT : fontSize.getPixels(family);
+			graphics.setFont(new Font(family, style, size));
 			graphics.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 		}
 		else if (bold && base != null)

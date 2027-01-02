@@ -73,7 +73,8 @@ public final class OverlayConfig
 	private int toggleKeyCode;
 	private int toggleKeyModifiers;
 	private boolean alwaysVisible;
-	private FontSize fontSize = FontSize.REGULAR;
+	private String fontSize = "REGULAR";
+	private int fontSizePx;
 	private String fontFamily = "RuneScape";
 	private boolean boldText;
 	private Color backgroundColour = TRANSPARENT;
@@ -681,12 +682,23 @@ public final class OverlayConfig
 
 	public FontSize getFontSize()
 	{
-		return fontSize == null ? FontSize.REGULAR : fontSize;
+		return FontSize.saved(fontSize, fontSizePx);
 	}
 
 	public void setFontSize(FontSize value)
 	{
-		fontSize = value == null ? FontSize.REGULAR : value;
+		FontSize size = value == null ? FontSize.REGULAR : value;
+		fontSize = size == FontSize.SMALL ? "SMALL" : "REGULAR";
+		fontSizePx = size == FontSize.SMALL ? 0 : size.getPixels(getFontFamily());
+	}
+
+	public void copyTextStyleFrom(OverlayConfig other)
+	{
+		setFontFamily(other.getFontFamily());
+		setFontSize(other.getFontSize());
+		setBoldText(other.isBoldText());
+		setLineSpacing(other.getLineSpacing());
+		setTextAlignment(other.getTextAlignment());
 	}
 
 	public String getFontFamily()

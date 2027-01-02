@@ -12,6 +12,7 @@ import com.improvedchat.model.PlacementMode;
 import com.improvedchat.model.TextAlignment;
 import com.improvedchat.model.TimestampStyle;
 import com.improvedchat.overlay.OverlayConfig;
+import com.improvedchat.overlay.OverlayTextSample;
 import com.improvedchat.overlay.OverlayFilterMode;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -250,31 +251,65 @@ final class OverlayEditor
 	{
 		JPanel appearance = panel(CARD);
 		appearance.setLayout(new BoxLayout(appearance, BoxLayout.Y_AXIS));
-		appearance.add(comboRow("Text Size", FontSize.values(), oc.getFontSize(), v ->
-		{
-			oc.setFontSize(v);
-			actions.save();
-		}));
+		OverlayTextSample sample = new OverlayTextSample(oc);
+		appearance.add(sample);
+		appearance.add(spinnerRow("Font size (px)", oc.getFontSize().getPixels(oc.getFontFamily()),
+				FontSize.MIN, FontSize.MAX, 1, v ->
+				{
+					oc.setFontSize(FontSize.pixels(v));
+					actions.save();
+					sample.revalidate();
+					sample.repaint();
+				}));
 		appearance.add(comboRow("Text Font", FONT_FAMILIES, oc.getFontFamily(), v ->
 		{
+			int size = oc.getFontSize().getPixels(oc.getFontFamily());
 			oc.setFontFamily(v);
+			oc.setFontSize(FontSize.pixels(size));
 			actions.save();
+			sample.revalidate();
+			sample.repaint();
 		}));
 		appearance.add(spinnerRow("Line spacing (px)", oc.getLineSpacing(), 0, 12, 1, v ->
 		{
 			oc.setLineSpacing(v);
 			actions.save();
+			sample.revalidate();
+			sample.repaint();
 		}));
 		appearance.add(comboRow("Text Alignment", TextAlignment.values(), oc.getTextAlignment(), v ->
 		{
 			oc.setTextAlignment(v);
 			actions.save();
+			sample.revalidate();
+			sample.repaint();
 		}));
 		appearance.add(checkRow("Bold", oc.isBoldText(), v ->
 		{
 			oc.setBoldText(v);
 			actions.save();
+			sample.revalidate();
+			sample.repaint();
 		}));
+		JButton reset = button("Reset size");
+		reset.setToolTipText("Restore 16 px without changing the rest of this overlay.");
+		reset.addActionListener(e ->
+		{
+			oc.setFontSize(FontSize.REGULAR);
+			actions.save();
+			actions.rebuild();
+		});
+		JButton copy = button("Copy from…");
+		copy.setToolTipText("Copy font, size, bold, spacing and alignment from another overlay.");
+		copy.setEnabled(plugin.getOverlayConfigs().size() > 1);
+		copy.addActionListener(e -> textStyleSources(oc).show(copy, 0, copy.getHeight()));
+		JPanel tools = panel(CARD);
+		tools.setLayout(new java.awt.GridLayout(1, 2, 4, 0));
+		tools.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
+		tools.setAlignmentX(Component.LEFT_ALIGNMENT);
+		tools.add(reset);
+		tools.add(copy);
+		appearance.add(tools);
 		appearance.add(checkRow("Timestamps", oc.isShowTimestamp(), v ->
 		{
 			oc.setShowTimestamp(v);
@@ -306,6 +341,27 @@ final class OverlayEditor
 			actions.save();
 		}));
 		looks.add(accordionPanel(oc, "frame", "FRAME", false, frame));
+	}
+
+	JPopupMenu textStyleSources(OverlayConfig target)
+	{
+		JPopupMenu menu = new JPopupMenu();
+		for (OverlayConfig source : plugin.getOverlayConfigs())
+		{
+			if (source == target)
+				continue;
+			JMenuItem item = new JMenuItem(source.getName());
+			item.addActionListener(e ->
+			{
+				if (!plugin.getOverlayConfigs().contains(target) || !plugin.getOverlayConfigs().contains(source))
+					return;
+				target.copyTextStyleFrom(source);
+				actions.save();
+				actions.rebuild();
+			});
+			menu.add(item);
+		}
+		return menu;
 	}
 
 	private void addFrameColors(JPanel colors, OverlayConfig oc)

@@ -398,6 +398,33 @@ public class ImprovedChatPanelTest
 	}
 
 	@Test
+	public void textStylesCopyOnceAndIgnoreRemovedSources() throws Exception
+	{
+		SwingUtilities.invokeAndWait(() ->
+		{
+			FakePlugin plugin = new FakePlugin();
+			OverlayConfig target = plugin.configs.get(0);
+			OverlayConfig source = OverlayConfig.preset("Clan", "clan");
+			source.setFontSize(com.improvedchat.model.FontSize.pixels(23));
+			plugin.configs.add(source);
+			OverlayEditor.Actions actions = org.mockito.Mockito.mock(OverlayEditor.Actions.class);
+			OverlayEditor editor = new OverlayEditor(plugin, null, null, actions);
+			javax.swing.JPopupMenu menu = editor.textStyleSources(target);
+			assertEquals(1, menu.getComponentCount());
+			javax.swing.JMenuItem item = (javax.swing.JMenuItem) menu.getComponent(0);
+			assertEquals("Clan", item.getText());
+			item.doClick();
+			assertEquals(23, target.getFontSize().getPixels(target.getFontFamily()));
+			source.setFontSize(com.improvedchat.model.FontSize.pixels(11));
+			plugin.configs.remove(source);
+			item.doClick();
+			assertEquals(23, target.getFontSize().getPixels(target.getFontFamily()));
+			org.mockito.Mockito.verify(actions).save();
+			org.mockito.Mockito.verify(actions).rebuild();
+		});
+	}
+
+	@Test
 	public void compactEditorSavesChannelAndPaletteChoicesIndependently() throws Exception
 	{
 		SwingUtilities.invokeAndWait(() ->
@@ -418,7 +445,7 @@ public class ImprovedChatPanelTest
 			assertTrue(second.isShowChannelNames(true));
 			tabs(panel).setSelectedIndex(1);
 			combo(panel, "Text Font").setSelectedItem("Arial");
-			combo(panel, "Text Size").setSelectedItem(com.improvedchat.model.FontSize.SMALL);
+			((javax.swing.JSpinner) namedComponent(editor(panel), "Font size (px)")).setValue(19);
 			combo(panel, "Timestamp style").setSelectedItem(com.improvedchat.model.TimestampStyle.TIME_AGO);
 			assertEquals(com.improvedchat.model.TimestampStyle.TIME_AGO, first.getTimestampStyle());
 			assertEquals(com.improvedchat.model.TimestampStyle.CLOCK_TIME, second.getTimestampStyle());
@@ -439,10 +466,15 @@ public class ImprovedChatPanelTest
 			assertEquals(1, tabs(panel).getSelectedIndex());
 			assertFalse(button(panel, "Show channel names").isSelected());
 			assertEquals("Arial", combo(panel, "Text Font").getSelectedItem());
-			assertEquals(com.improvedchat.model.FontSize.SMALL, combo(panel, "Text Size").getSelectedItem());
+			assertEquals(19, ((javax.swing.JSpinner) namedComponent(editor(panel), "Font size (px)")).getValue());
 			assertEquals(com.improvedchat.model.TimestampStyle.TIME_AGO,
 					combo(panel, "Timestamp style").getSelectedItem());
 			assertEquals(ChatColorSource.AUTOMATIC, second.getTextSettings().chatColorSource());
+			assertNotNull(namedComponent(editor(panel), "Text sample"));
+			assertTrue(button(panel, "Copy from…").isEnabled());
+			button(panel, "Reset size").doClick();
+			assertEquals(16, ((javax.swing.JSpinner) namedComponent(editor(panel), "Font size (px)")).getValue());
+			assertEquals("Arial", first.getFontFamily());
 		});
 	}
 

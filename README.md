@@ -24,6 +24,8 @@ Use **Overlays, Input, Chatbox and General** for focused controls. Choose an ove
 4. Use **Preview** while logged in to try its appearance with sample messages.
 5. For chat input buttons, open **Input → Chat input dock → Show input dock**.
 
+Open an overlay and choose **Style → Text → Font size (px)**. Enter **8–48** and press Enter or use the arrows. The sample updates as you edit. **Reset size** restores **16 px**. **Copy from…** copies the selected overlay’s font, size, bold, spacing and alignment into this overlay. Channels, filters, colors, timestamps and placement stay separate.
+
 In each overlay's **Style → Text**, set **Line spacing (px)** to **0** for compact lines or **2** for the default spacing. Each overlay remembers its own choice.
 
 [![Multiple chat overlay previews and their editors](docs/media/multiple-overlay-previews.png)](docs/media/multiple-overlay-previews.mp4)

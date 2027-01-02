@@ -18,12 +18,11 @@ import net.runelite.client.events.ProfileChanged;
 @Singleton
 public final class ReleaseNoticeModule
 {
-	static final String RELEASE = "2026-12-29-private-status";
+	static final String RELEASE = "2027-01-01-overlay-fonts";
 	static final String SEEN_KEY = "releaseNoticeId";
 	private static final String[] UPDATES = {
-			"In Chatbox, enable Keep chat buttons when hidden to leave the button bar visible.",
-			"Right-click Private to change your online status while messages are hidden.",
-			"Input previews now use the selected chat color source for the channel you type in."
+			"In Style > Text, set Font size from 8 to 48 px and see a live sample.",
+			"Use Reset size for 16 px or Copy from to match another overlay’s text style."
 	};
 
 	@Inject

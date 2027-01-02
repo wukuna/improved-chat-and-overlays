@@ -58,9 +58,9 @@ public class ReleaseNoticeModuleTest
 		verify(chat, times(1)).queue(messages.capture());
 		String message = messages.getValue().getRuneLiteFormattedMessage();
 		assertTrue(message.contains("Updates:<br>* "));
-		assertEquals(3, message.split("<br>\\* ", -1).length - 1);
-		assertTrue(message.contains("Keep chat buttons when hidden"));
-		assertTrue(message.contains("Right-click Private"));
+		assertTrue(message.contains("Font size"));
+		assertTrue(message.contains("Copy from"));
+		assertEquals(2, message.split("<br>\\* ", -1).length - 1);
 		assertFalse(message.contains("Recent updates"));
 		assertFalse(message.contains("1. "));
 		assertEquals(ReleaseNoticeModule.RELEASE, seen);

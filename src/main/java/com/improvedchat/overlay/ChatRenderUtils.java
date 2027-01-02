@@ -67,9 +67,9 @@ public final class ChatRenderUtils
 		else
 		{
 			baseFont = FontManager.getRunescapeFont();
-			if (fontSize == FontSize.LARGE || fontSize == FontSize.EXTRA_LARGE)
+			if (fontSize != null && fontSize != FontSize.REGULAR)
 			{
-				baseFont = baseFont.deriveFont(baseFont.getSize2D() * fontSize.getScale());
+				baseFont = baseFont.deriveFont((float) fontSize.getPixels("RuneScape"));
 			}
 		}
 		graphics.setFont(baseFont);
@@ -97,7 +97,7 @@ public final class ChatRenderUtils
 	{
 		float scale = fontSize == null ? 1.0f : fontSize.getScale();
 		return Math.max(1, Math.round(img.getHeight() * scale)) - metrics.getDescent()
-				+ (fontSize == FontSize.SMALL ? 2 : 4);
+				+ (scale <= 0.75f ? 2 : 4);
 	}
 
 	public static int drawText(Graphics2D graphics, String text, Color color, int alpha, int x, int y,

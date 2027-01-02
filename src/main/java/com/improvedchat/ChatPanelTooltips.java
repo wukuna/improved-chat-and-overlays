@@ -203,8 +203,8 @@ final class ChatPanelTooltips
 				return "Choose the channels and message types to display.";
 			case "Color palette":
 				return "Automatic follows RuneLite's current chatbox mode. Explicit palettes stay fixed. Used with the Message colors source.";
-			case "Text Size":
-				return "Scale the selected font and message icons.";
+			case "Font size (px)":
+				return "Set this overlay’s text size. Message icons scale with the text.";
 			case "Opacity (%)":
 				return "100% is solid. Turn Background off for full transparency.";
 			case "Enable Notifications":
